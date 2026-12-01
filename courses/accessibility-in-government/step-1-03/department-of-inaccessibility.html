@@ -120,7 +120,10 @@ img { max-width:100%; height:auto; }
     .booking-summary dt { font-weight: 700; }
     .booking-summary dd { margin: 0; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: -1px; white-space: nowrap; }
-  </style></head>
+  .course-tab-hint { display:block; margin-block-end:.5rem; }
+.course-back { font:inherit; padding:0; border:0; background:transparent; color:var(--blue); text-decoration:underline; cursor:pointer; }
+.completion-action button + a { display:block; width:fit-content; margin-block-start:.75rem; }
+</style></head>
 <body>
 <noscript>
   <a class="skip" href="#main">Skip to main content</a>
@@ -202,6 +205,134 @@ document.title = page.title;
 const mount = document.createElement('template');
 mount.innerHTML = page.body;
 document.body.prepend(mount.content);
+function prepareCourseReturn() {
+  if (window.top !== window || location.protocol === 'file:') return;
+
+  const entryKey = 'doiCourseReturn';
+  const handoffKey = 'doi-course-return:' + location.pathname;
+  const step = 'https://www.futurelearn.com/courses/accessibility-in-government/2/steps/2154995';
+  const referrer = document.referrer ? new URL(document.referrer) : null;
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+  const isNewDocument = navigationType === 'navigate';
+
+  function validVisit(value) {
+    return Number.isSafeInteger(value?.depth) && value.depth >= 0 &&
+      (value.source === 'course' || value.source === 'unknown');
+  }
+
+  function savedVisit() {
+    const visit = history.state?.[entryKey];
+    return validVisit(visit) ? visit : null;
+  }
+
+  function markEntry(value) {
+    history.replaceState({...history.state, [entryKey]: value}, '');
+    return value;
+  }
+
+  function takeHandoff() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(handoffKey));
+      sessionStorage.removeItem(handoffKey);
+      if (isNewDocument && history.length > 1 && value?.to === location.href &&
+          (!referrer || value.from === document.referrer) && validVisit(value.visit)) {
+        return value.visit;
+      }
+    } catch { /* The ordinary course link also works without session storage. */ }
+    return null;
+  }
+
+  // Zero marks a separate activity tab. A positive depth counts only entries in this visit.
+  let visit = savedVisit();
+  const passedVisit = takeHandoff();
+  if (!visit && passedVisit) {
+    visit = markEntry(passedVisit);
+  } else if (!visit && isNewDocument && referrer?.protocol === 'https:' &&
+      (referrer.hostname === 'futurelearn.com' || referrer.hostname === 'www.futurelearn.com')) {
+    visit = markEntry({source: 'course', depth: history.length === 1 ? 0 : 1});
+  } else if (!visit && isNewDocument && !referrer && history.length > 1) {
+    visit = markEntry({source: 'unknown', depth: 1});
+  }
+  if (!visit) return;
+
+  function nextEntry() {
+    return {...visit, depth: visit.depth === 0 ? 0 : visit.depth + 1};
+  }
+
+  function syncEntry() {
+    // Fragment navigations make a fresh entry. Back and Forward revisit a marked entry.
+    visit = savedVisit() || markEntry(nextEntry());
+  }
+  window.addEventListener('popstate', syncEntry);
+  window.addEventListener('hashchange', syncEntry);
+  let departure = null;
+  window.addEventListener('pageshow', () => {
+    departure = null;
+    visit = savedVisit() || visit;
+  });
+  // Commit a handoff only when this document actually leaves the tab.
+  window.addEventListener('pagehide', () => {
+    if (!departure) return;
+    try { sessionStorage.setItem(handoffKey, JSON.stringify(departure)); }
+    catch { /* The destination can still show its ordinary course link. */ }
+  });
+
+  function canReturnThroughHistory() {
+    return visit.depth > 0 && visit.depth < history.length;
+  }
+
+  document.addEventListener('click', event => {
+    departure = null;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') ||
+        (link.target && link.target !== '_self' && link.target !== '_top')) return;
+    const destination = new URL(link.href);
+    if (destination.origin + destination.pathname === step) {
+      if (visit.source === 'course' && canReturnThroughHistory()) {
+        event.preventDefault();
+        history.go(-visit.depth);
+      }
+    } else if (destination.origin === location.origin && destination.pathname === location.pathname &&
+               destination.search !== location.search) {
+      // A document navigation gets a new state; only this tab's next matching link can inherit the count.
+      const from = new URL(location.href);
+      from.hash = '';
+      departure = {from: from.href, to: destination.href, visit: nextEntry()};
+    }
+  });
+
+  if (visit.source === 'course' && visit.depth > 0) return;
+  function showReturnOptions() {
+    for (const link of document.querySelectorAll('a[href^="' + step + '"]')) {
+      if (link.hasAttribute('data-course-options')) continue;
+      link.setAttribute('data-course-options', '');
+      if (visit.depth === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'course-tab-hint';
+        hint.textContent = 'Switch back to your original FutureLearn tab to continue where you left off.';
+        link.before(hint);
+        link.textContent = 'Open the course step in this tab';
+      } else if (canReturnThroughHistory()) {
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.textContent = 'Go back to where you left off';
+        back.className = link.classList.contains('button') ? 'button' : 'course-back';
+        back.addEventListener('click', () => {
+          if (canReturnThroughHistory()) history.go(-visit.depth);
+          else location.assign(link.href);
+        });
+        link.before(back);
+        link.classList.remove('button');
+        link.textContent = 'Open the FutureLearn course step';
+      }
+    }
+  }
+  showReturnOptions();
+  return showReturnOptions;
+}
+const refreshCourseReturnOptions = prepareCourseReturn();
 if (selected === 'booking') {
 (() => {
   'use strict';
@@ -407,10 +538,10 @@ if (selected === 'booking') {
     if (location.hash === '#new-booking') {
       state = empty();
       save();
-      history.replaceState(null, '', '#step-1');
+      history.replaceState(history.state, '', '#step-1');
     }
     if (state.confirmed) {
-      if (location.hash !== '#receipt') history.replaceState(null, '', '#receipt');
+      if (location.hash !== '#receipt') history.replaceState(history.state, '', '#receipt');
       root.innerHTML = receipt();
       document.title = 'Booking confirmation – Department of Inaccessibility';
     } else {
@@ -428,6 +559,7 @@ if (selected === 'booking') {
       document.title = titles[step - 1] + ' – Department of Inaccessibility';
     }
     if (focus) root.querySelector('h1').focus();
+    refreshCourseReturnOptions?.();
   }
 
   function next(skipped) {
