@@ -38,6 +38,21 @@ a:focus-visible, summary:focus-visible { background:#ffdd00; color:var(--ink); }
 :is(.accessible-service, body:has(.accessible-reading:target)) .accessible-home { display:block; color:inherit; }
 :is(.accessible-service, body:has(.accessible-reading:target)) .training-label { color:inherit; background:transparent; }
 .masthead .header-inner .accessible-home:focus-visible { color:var(--ink); background:#ffdd00; }
+.service-version { position:sticky; top:0; z-index:1; background:white; border-bottom:1px solid var(--line); }
+.service-version .wrap { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .875rem; padding-block:.38rem; font-size:1rem; }
+.service-version strong { font-size:.9375rem; }
+.service-version .choices { display:inline-flex; }
+.service-version a { display:inline-block; border:1px solid var(--grey); padding:.3rem .65rem; line-height:1.4; font-weight:bold; }
+.service-version a + a { border-inline-start:0; }
+.service-version a[aria-current] { color:white; background:var(--ink); text-decoration:none; }
+.service-version a:focus-visible { position:relative; z-index:1; background:#ffdd00; color:var(--ink); }
+html:has(.service-version) { scroll-padding-top:4rem; }
+@media (max-width:36rem) { .service-version .wrap { gap:.2rem .5rem; } }
+@media (max-height:30rem), (max-width:20rem) {
+  .service-version { position:static; }
+  html:has(.service-version) { scroll-padding-top:0; }
+}
+@media (forced-colors:active) { .service-version a[aria-current] { border-bottom:4px solid CanvasText; } }
 main.wrap { flex:1; padding-block:2.4rem 4.5rem; }
 h1,h2,h3 { line-height:1.12; margin:0 0 1.1rem; letter-spacing:-.023em; }
 h1 { font-size:clamp(2.15rem,4.4vw,3rem); }
@@ -242,41 +257,205 @@ const query = new URLSearchParams(location.search);
 const pageName = query.get('page');
 const selected = Object.hasOwn(pages,pageName) ? pageName : 'index';
 const page = pages[selected];
-const accessibleReading = selected === 'written' && /^#accessible-step-[2346]$/.test(location.hash);
-const fixed = query.get('view') === 'fixed' || accessibleReading;
-const department = fixed ? 'Department of Accessibility' : 'Department of Inaccessibility';
-document.body.classList.toggle('accessible-service', fixed);
-document.title = page.title.replace('Department of Inaccessibility', department);
-const mount = document.createElement('template');
-mount.innerHTML = page.body;
-if (accessibleReading) {
-  const reading = mount.content.getElementById(location.hash.slice(1));
-  reading.classList.remove('accessible-reading');
-  reading.closest('.measure').replaceChildren(reading);
-  document.title = reading.querySelector('h1').textContent + ' – Written walkthrough – ' + department;
+function isAccessibleView(url) {
+  return url.searchParams.get('view') === 'fixed' ||
+    (selected === 'written' && /^#accessible-step-[2346]$/.test(url.hash));
 }
-if (selected === 'written' && fixed && !accessibleReading) {
-  for (const reading of mount.content.querySelectorAll('.accessible-reading')) {
-    const heading = mount.content.getElementById(reading.id.slice('accessible-'.length));
-    const panel = heading.closest('section');
-    const title = reading.querySelector('h1');
-    heading.textContent = title.textContent;
-    title.replaceWith(heading);
-    panel.replaceChildren(...reading.childNodes);
-    reading.remove();
+
+let fixed = isAccessibleView(new URL(location.href));
+const comparing = selected !== 'review' && (fixed || query.get('compare') === '1');
+let department;
+let refreshBookingView;
+
+function versionUrl(accessible, address = location.href) {
+  const url = new URL(address, location.href);
+  url.searchParams.delete(accessible ? 'compare' : 'view');
+  url.searchParams.set(accessible ? 'view' : 'compare', accessible ? 'fixed' : '1');
+  if (url.searchParams.get('page') === 'written') {
+    const step = /^#(?:accessible-)?step-([2346])$/.exec(url.hash);
+    if (step) url.hash = (accessible ? 'accessible-step-' : 'step-') + step[1];
   }
+  return url;
 }
-if (fixed) {
-  for (const link of mount.content.querySelectorAll('a[href^="?page="]')) {
-    const url = new URL(link.getAttribute('href'), location.href);
-    url.searchParams.set('view', 'fixed');
+
+function updateServiceLinks(container) {
+  if (!comparing && !fixed) return;
+  for (const link of container.querySelectorAll('a[href^="?page="]')) {
+    const url = versionUrl(fixed, link.href);
     link.setAttribute('href', url.search + url.hash);
   }
-  if (selected === 'index') {
-    mount.content.querySelector('.start h2 + p').textContent = 'As you book, notice how each step helps you arrange your course review.';
+}
+
+const dateFormat = 'YYYY/MMM/DD';
+const sample = {
+  course: 'Introduction to service design',
+  courseDetails: 'How to plan and test a public service',
+  audience: 'New starters in government',
+  courseDuration: '45 minutes',
+  date: '2027/Mar/15', time: '10am'
+};
+
+const courseQuestions = [
+  { key: 'course', label: 'Course title', originalLabel: 'Detail 1', error: 'Enter a course title.', max: 200, rows: 1 },
+  { key: 'courseDetails', label: 'Course description', originalLabel: 'Detail 2', error: 'Enter a course description.', max: 2000, rows: 3 },
+  { key: 'audience', label: 'Who is the course for?', originalLabel: 'Detail 3', error: 'Enter who the course is for.', max: 500, rows: 2 },
+  { key: 'courseDuration', label: 'How long does the course take?', originalLabel: 'Detail 4', error: 'Enter how long the course takes.', max: 200, rows: 1 }
+];
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function summaryList(rows) {
+  return '<dl class="summary booking-summary">' + rows.map(([key, value]) =>
+    '<div><dt>' + key + '</dt><dd>' + safe(value) + '</dd></div>').join('') + '</dl>';
+}
+
+function accessibleSummary(booking, heading = 'h2') {
+  return '<' + heading + '>Course details</' + heading + '>' + summaryList([
+    ['Course', booking.course], ['Course description', booking.courseDetails],
+    ['Who the course is for', booking.audience], ['Course length', booking.courseDuration]
+  ]) + '<' + heading + '>Appointment details</' + heading + '>' + summaryList([['Date', booking.date], ['Time', booking.time]]);
+}
+
+function prepareWalkthrough(main) {
+  const measure = main.querySelector('.measure');
+  const target = /^#(?:accessible-)?step-([1-6])$/.exec(location.hash);
+  if (fixed) {
+    measure.querySelector('h1 + p').textContent = 'Follow the six booking steps in words. You do not need to enter any information.';
+    for (const reading of measure.querySelectorAll('.accessible-reading')) {
+      const heading = measure.querySelector('#' + reading.id.slice('accessible-'.length));
+      const panel = heading.closest('section');
+      const title = reading.querySelector('h1');
+      heading.textContent = title.textContent;
+      title.replaceWith(heading);
+      panel.replaceChildren(...reading.childNodes);
+      reading.remove();
+    }
+    const coursePanel = measure.querySelector('#step-1').closest('section');
+    coursePanel.querySelector('blockquote').remove();
+    const intro = coursePanel.querySelector('h2 + p');
+    intro.textContent = 'Each of the four boxes has a label.';
+    const labels = document.createElement('ul');
+    for (const question of courseQuestions) {
+      const item = document.createElement('li');
+      item.textContent = question.label;
+      labels.append(item);
+    }
+    intro.after(labels);
+    const reviewPanel = measure.querySelector('#step-5').closest('section');
+    reviewPanel.lastElementChild.outerHTML = accessibleSummary(sample, 'h3');
+  }
+  if (!target || !comparing) return;
+  const heading = measure.querySelector('#step-' + target[1]);
+  const panel = heading.closest('section');
+  const title = document.createElement('h1');
+  title.textContent = heading.textContent;
+  title.id = heading.id;
+  title.tabIndex = -1;
+  heading.replaceWith(title);
+  panel.className = '';
+  if (location.hash.startsWith('#accessible-')) {
+    panel.id = location.hash.slice(1);
+    panel.tabIndex = -1;
+  }
+  panel.querySelector('.eyebrow').textContent = 'Written walkthrough · Step ' + target[1] + ' of 6';
+  if (!panel.querySelector('a[href^="?page=booking"]')) {
+    const paragraph = document.createElement('p');
+    const link = document.createElement('a');
+    link.href = '?page=booking#step-' + target[1];
+    link.textContent = 'Return to this booking step';
+    paragraph.append(link);
+    panel.append(paragraph);
+  }
+  measure.replaceChildren(panel);
+  document.title = title.textContent + ' – Written walkthrough – ' + department;
+}
+
+function updateAppearance() {
+  department = fixed ? 'Department of Accessibility' : 'Department of Inaccessibility';
+  document.body.classList.toggle('accessible-service', fixed);
+  document.title = page.title.replace('Department of Inaccessibility', department);
+}
+
+const mount = document.createElement('template');
+mount.innerHTML = page.body;
+function prepareMain(main) {
+  if (selected === 'written') prepareWalkthrough(main);
+  if (selected === 'index' && fixed) {
+    main.querySelector('.start h2 + p').textContent = 'As you book, notice how each step helps you arrange your course review.';
   }
 }
-document.body.prepend(mount.content);
+
+updateAppearance();
+const initialContent = mount.content.cloneNode(true);
+prepareMain(initialContent.querySelector('main'));
+document.body.prepend(initialContent);
+updateServiceLinks(document.body);
+
+let versionNav;
+function syncVersionLinks() {
+  if (!versionNav) return;
+  for (const link of versionNav.querySelectorAll('a')) {
+    const accessible = link.dataset.version === 'accessible';
+    link.href = versionUrl(accessible).href;
+    if (fixed === accessible) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+function displayVersion(accessible) {
+  fixed = accessible;
+  updateAppearance();
+  if (refreshBookingView) {
+    refreshBookingView();
+  } else {
+    const main = mount.content.querySelector('main').cloneNode(true);
+    prepareMain(main);
+    document.querySelector('main').replaceWith(main);
+    refreshCourseReturnOptions?.();
+  }
+  updateServiceLinks(document.querySelector('.masthead'));
+  updateServiceLinks(document.querySelector('main'));
+  updateServiceLinks(document.querySelector('.footer'));
+  syncVersionLinks();
+}
+
+if (comparing) {
+  versionNav = document.createElement('nav');
+  versionNav.className = 'service-version';
+  versionNav.setAttribute('aria-label', 'Service version');
+  versionNav.innerHTML = '<div class="wrap"><strong>Service version</strong><span class="choices">' +
+    '<a data-version="accessible">Accessible</a><a data-version="inaccessible">Inaccessible</a></span></div>';
+  document.querySelector('.masthead').after(versionNav);
+  syncVersionLinks();
+  versionNav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const accessible = link.dataset.version === 'accessible';
+    if (accessible === fixed) return;
+    const offset = window.scrollY;
+    // On the full written walkthrough keep the same passage in view when earlier sections change length.
+    const panels = selected === 'written' && !location.hash ? document.querySelectorAll('main .panel') : [];
+    const boundary = versionNav.getBoundingClientRect().bottom;
+    const anchor = Array.from(panels).find(panel => panel.getBoundingClientRect().bottom > boundary);
+    const top = anchor?.getBoundingClientRect().top;
+    history.replaceState(history.state, '', versionUrl(accessible));
+    displayVersion(accessible);
+    const equivalent = anchor && document.getElementById(anchor.getAttribute('aria-labelledby'))?.closest('section');
+    const delta = equivalent ? equivalent.getBoundingClientRect().top - top : 0;
+    window.scrollTo(window.scrollX, equivalent ? window.scrollY + delta : offset);
+    link.focus({preventScroll:true});
+  });
+  window.addEventListener('popstate', () => {
+    const accessible = isAccessibleView(new URL(location.href));
+    if (accessible !== fixed) displayVersion(accessible);
+    syncVersionLinks();
+  });
+}
 function prepareCourseReturn() {
   if (window.top !== window || location.protocol === 'file:') return;
 
@@ -410,8 +589,7 @@ if (selected === 'booking') {
   'use strict';
 
   const root = document.querySelector('#booking');
-  const viewQuery = fixed ? '&amp;view=fixed' : '';
-  const storageKey = 'doi-specialist-review-6-v1-' + (fixed ? 'improved' : 'original');
+  const storageKey = 'doi-specialist-review-6-v1-' + (comparing ? 'improved' : 'original');
   const slots = {
     '9am': false, '9:30am': true, '10am': true, '10:30am': false,
     '11am': false, '11:30am': true, '12pm': false, '12:30pm': true,
@@ -419,14 +597,6 @@ if (selected === 'booking') {
     '3pm': false, '3:30pm': true, '4pm': true, '4:30pm': false
   };
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const dateFormat = 'YYYY/MMM/DD';
-  const sample = {
-    course: 'Introduction to service design',
-    courseDetails: 'How to plan and test a public service',
-    audience: 'New starters in government',
-    courseDuration: '45 minutes',
-    date: '2027/Mar/15', time: '10am'
-  };
   const titles = [
     'Tell us about the course',
     'Choose an appointment date',
@@ -437,12 +607,6 @@ if (selected === 'booking') {
   ];
   const complexInstruction = 'To help the accessibility specialist make the necessary preparations for your appointment, please provide, in the order in which the boxes appear below, the name under which the course is offered, a brief description of the subject matter it covers, an indication of the group of learners for whom it is intended and, finally, an estimate of the time a learner would normally need to complete it.';
   const warning = '<div class="notice"><p>You can only change your appointment date before you confirm.</p></div>';
-  const courseQuestions = [
-    { key: 'course', label: 'Course title', originalLabel: 'Detail 1', error: 'Enter a course title.', max: 200, rows: 1 },
-    { key: 'courseDetails', label: 'Course description', originalLabel: 'Detail 2', error: 'Enter a course description.', max: 2000, rows: 3 },
-    { key: 'audience', label: 'Who is the course for?', originalLabel: 'Detail 3', error: 'Enter who the course is for.', max: 500, rows: 2 },
-    { key: 'courseDuration', label: 'How long does the course take?', originalLabel: 'Detail 4', error: 'Enter how long the course takes.', max: 200, rows: 1 }
-  ];
   const empty = () => ({course: '', courseDetails: '', audience: '', courseDuration: '', date: '', time: '', confirmed: false, skippedConfirmation: false});
   let state = empty();
   try {
@@ -469,12 +633,6 @@ if (selected === 'booking') {
 
   function save() {
     try { sessionStorage.setItem(storageKey, JSON.stringify({...state, dateFormat})); } catch { /* Keep the current in-memory booking. */ }
-  }
-
-  function safe(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[character]);
   }
 
   function parseBookingDate(value) {
@@ -562,11 +720,6 @@ if (selected === 'booking') {
       '<div class="unloaded-map"><img src="data:image/png;base64," alt="' + description + '"></div>';
   }
 
-  function summaryList(rows) {
-    return '<dl class="summary booking-summary">' + rows.map(([key, value]) =>
-      '<div><dt>' + key + '</dt><dd>' + safe(value) + '</dd></div>').join('') + '</dl>';
-  }
-
   function reviewParagraph() {
     return '<p class="booking-summary"><strong>Course details</strong> The course you want the accessibility specialist to review is ' +
       safe(state.course) + ' and this is the title you’ll see on your booking confirmation. For this course you entered “' +
@@ -585,14 +738,8 @@ if (selected === 'booking') {
   }
 
   function review() {
-    const [course, ...appointment] = bookingRows();
-    const courseDetails = [
-      course, ['Course description', state.courseDetails], ['Who the course is for', state.audience],
-      ['Course length', state.courseDuration]
-    ];
     return '<p>Check the course details, appointment date and time before you continue.</p>' +
-      (fixed ? '<h2>Course details</h2>' + summaryList(courseDetails) +
-      '<h2>Appointment details</h2>' + summaryList(appointment) : reviewParagraph()) +
+      (fixed ? accessibleSummary(state) : reviewParagraph()) +
       '<nav aria-label="Change booking details" class="change-links"><a href="#step-1-change">Change course details</a>' +
       '<a href="#step-2-change">Change date</a><a href="#step-4-change">Change time</a></nav>';
   }
@@ -634,6 +781,7 @@ if (selected === 'booking') {
       const {step, change} = readRoute();
       // A learner arriving at a later step uses example data for earlier unanswered questions.
       for (let previous = 1; previous < Math.min(step, 5); previous++) completeField(previous);
+      const viewQuery = fixed ? '&amp;view=fixed' : comparing ? '&amp;compare=1' : '';
       const back = change ? '#step-5' : step > 1 ? '#step-' + (step - 1) : '?page=index' + viewQuery;
       const action = step === 6 ? 'Confirm booking' : change ? 'Save changes' : 'Continue';
       root.innerHTML = '<nav class="booking-nav" aria-label="Previous page"><a class="back" href="' + back + '">Back</a></nav>' +
@@ -644,6 +792,7 @@ if (selected === 'booking') {
         step + '">Read this step</a><a class="secondary-link" id="skip-step" href="' + (step === 6 ? '#receipt' : '#step-' + (change ? 5 : step + 1)) + '">Skip this step</a></nav>';
       document.title = titles[step - 1] + ' – ' + department;
     }
+    syncVersionLinks();
     if (focus) root.querySelector('h1').focus();
     refreshCourseReturnOptions?.();
   }
@@ -661,14 +810,15 @@ if (selected === 'booking') {
     }
   }
 
-  function showError(id, group, message, hint = '') {
+  function showError(id, group, message, hint, focus) {
     const error = document.getElementById(id);
     const input = root.querySelector(group);
     error.textContent = message;
     error.hidden = false;
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', [id, hint].filter(Boolean).join(' '));
-    input.focus();
+    if (focus) input.focus();
+    return false;
   }
 
   root.addEventListener('input', event => {
@@ -686,8 +836,7 @@ if (selected === 'booking') {
     }
   });
 
-  root.addEventListener('submit', event => {
-    event.preventDefault();
+  function validateStep(focus) {
     const {step} = readRoute();
     if (step === 1) {
       for (const [index, question] of courseQuestions.entries()) {
@@ -695,23 +844,30 @@ if (selected === 'booking') {
         state[key] = root.querySelector('#' + key).value.trim();
         if (!state[key]) {
           const message = fixed ? question.error : 'Enter a response for Detail ' + (index + 1) + '.';
-          return showError(key + '-error', '#' + key, message, fixed ? '' : 'course-instructions');
+          return showError(key + '-error', '#' + key, message, fixed ? '' : 'course-instructions', focus);
         }
       }
     }
     if (step === 2) {
       const date = parseBookingDate(root.querySelector('#review-date').value);
-      if (!date) return showError('date-error', '#review-date', 'Enter a real date as ' + dateFormat + ', for example ' + sample.date + '.', 'date-hint');
+      if (!date) return showError('date-error', '#review-date', 'Enter a real date as ' + dateFormat + ', for example ' + sample.date + '.', 'date-hint', focus);
       state.date = formatBookingDate(date);
     }
     if (step === 4) {
       const choice = root.querySelector('input[name="time"]:checked');
-      if (!choice) return showError('time-error', 'input[name="time"]', 'Choose an appointment time.');
+      if (!choice) return showError('time-error', 'input[name="time"]', 'Choose an appointment time.', '', focus);
       state.time = choice.value;
-      if (!slots[state.time]) return showError('time-error', 'input[name="time"]:checked', 'That time is booked. Choose another time.');
+      if (!slots[state.time]) return showError('time-error', 'input[name="time"]:checked', 'That time is booked. Choose another time.', '', focus);
     }
-    save();
-    next(false);
+    return true;
+  }
+
+  root.addEventListener('submit', event => {
+    event.preventDefault();
+    if (validateStep(true)) {
+      save();
+      next(false);
+    }
   });
 
   root.addEventListener('click', event => {
@@ -729,6 +885,11 @@ if (selected === 'booking') {
   window.addEventListener('hashchange', () => {
     if (location.hash !== '#main') render();
   });
+  refreshBookingView = () => {
+    const hadError = root.querySelector('[aria-invalid="true"]') !== null;
+    render(false);
+    if (hadError) validateStep(false);
+  };
   render(false);
 })();
 
