@@ -858,7 +858,12 @@ if (selected === 'booking') {
     }
     if (step === 2) {
       const date = parseBookingDate(root.querySelector('#review-date').value);
-      if (!date) return showError('date-error', '#review-date', 'Enter a real date as ' + dateFormat + ', for example ' + sample.date + '.', 'date-hint', focus);
+      if (!date) {
+        const message = fixed
+          ? 'Enter a real date as ' + dateFormat + ', for example ' + sample.date + '.'
+          : 'Enter a valid date using the format shown above.';
+        return showError('date-error', '#review-date', message, 'date-hint', focus);
+      }
       state.date = formatBookingDate(date);
     }
     if (step === 4) {
