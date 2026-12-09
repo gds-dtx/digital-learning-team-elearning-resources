@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="150" viewBox="0 0 1400 150" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="200" viewBox="0 0 1400 200" role="img" aria-labelledby="title">
 <title id="title">Awareness</title>
 <defs>
 <linearGradient id="lid" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faf8fd"/><stop offset="1" stop-color="#b1abc9"/></linearGradient>
@@ -7,10 +7,10 @@
 <linearGradient id="pupil" x2=".8" y2="1"><stop stop-color="#b12361"/><stop offset="1" stop-color="#6f0b45"/></linearGradient>
 <radialGradient id="shadow"><stop stop-color="#9487a9" stop-opacity=".29"/><stop offset="1" stop-color="#9487a9" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="1400" height="150" fill="#fff"/>
-<ellipse cx="63" cy="123" rx="63" ry="26" fill="url(#shadow)"/>
+<rect width="1400" height="200" fill="#fff"/>
+<g transform="translate(0 50)"><ellipse cx="63" cy="123" rx="63" ry="26" fill="url(#shadow)"/>
 <path d="M0 95C19 73 43 54 66 54C88 54 112 73 130 95C111 117 88 135 65 135C42 135 18 117 0 95Z" fill="url(#lid)"/>
 <path d="M0 95C24 105 36 119 65 124C91 126 114 110 130 95C111 117 88 135 65 135C42 135 18 117 0 95Z" fill="url(#fold)" opacity=".7"/>
 <circle cx="65" cy="94" r="28" fill="url(#iris)"/><circle cx="65" cy="94" r="14" fill="url(#pupil)"/>
 <text x="149" y="113" fill="#16223a" font-family="Europa, Arial, sans-serif" font-size="40" font-weight="700">Awareness</text>
-</svg>
+</g></svg>
