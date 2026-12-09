@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="185" viewBox="0 0 1400 185" role="img" aria-labelledby="title">
+<title id="title">Trust</title>
+<defs>
+<linearGradient id="lid" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faf8fd"/><stop offset="1" stop-color="#b1abc9"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a7a1c0"/><stop offset="1" stop-color="#e5e1ef"/></linearGradient>
+<radialGradient id="iris" cx=".3" cy=".24" r=".82"><stop stop-color="#ff9cc6"/><stop offset="1" stop-color="#e90e78"/></radialGradient>
+<linearGradient id="pupil" x2=".8" y2="1"><stop stop-color="#b12361"/><stop offset="1" stop-color="#6f0b45"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#9487a9" stop-opacity=".29"/><stop offset="1" stop-color="#9487a9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1400" height="185" fill="#fff"/>
+<g transform="translate(0 50)"><ellipse cx="85" cy="108" rx="66" ry="25" fill="url(#shadow)" transform="rotate(8 85 108)"/>
+<path d="M65 54c16 10 30 14 43 17v17c0 23-17 40-43 47-26-7-43-24-43-47V71c13-3 27-7 43-17Z" fill="url(#lid)"/><path d="M65 54c-16 10-30 14-43 17v17c0 23 17 40 43 47Z" fill="#968bb4" opacity=".33"/><path d="m45 95 13 12 26-27" fill="none" stroke="#e90e78" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><text x="149" y="113" fill="#16223a" font-family="Europa, Arial, sans-serif" font-size="40" font-weight="700">Trust</text>
+</g></svg>

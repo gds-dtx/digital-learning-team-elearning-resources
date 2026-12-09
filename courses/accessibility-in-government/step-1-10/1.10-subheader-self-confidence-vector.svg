@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="185" viewBox="0 0 1400 185" role="img" aria-labelledby="title">
+<title id="title">Self confidence</title>
+<defs>
+<linearGradient id="lid" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faf8fd"/><stop offset="1" stop-color="#b1abc9"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a7a1c0"/><stop offset="1" stop-color="#e5e1ef"/></linearGradient>
+<radialGradient id="iris" cx=".3" cy=".24" r=".82"><stop stop-color="#ff9cc6"/><stop offset="1" stop-color="#e90e78"/></radialGradient>
+<linearGradient id="pupil" x2=".8" y2="1"><stop stop-color="#b12361"/><stop offset="1" stop-color="#6f0b45"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#9487a9" stop-opacity=".29"/><stop offset="1" stop-color="#9487a9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1400" height="185" fill="#fff"/>
+<g transform="translate(0 50)"><ellipse cx="85" cy="108" rx="66" ry="25" fill="url(#shadow)" transform="rotate(8 85 108)"/>
+<path d="M15 124c0-21 23-40 50-40s50 19 50 40c0 9-24 11-50 11s-50-2-50-11Z" fill="url(#lid)"/><circle cx="65" cy="72" r="18" fill="url(#lid)"/><path d="m65 91 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="url(#iris)" stroke-linejoin="round"/><text x="149" y="113" fill="#16223a" font-family="Europa, Arial, sans-serif" font-size="40" font-weight="700">Self confidence</text>
+</g></svg>

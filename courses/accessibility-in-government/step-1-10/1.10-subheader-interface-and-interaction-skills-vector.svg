@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="185" viewBox="0 0 1400 185" role="img" aria-labelledby="title">
+<title id="title">Interface and interaction skills</title>
+<defs>
+<linearGradient id="lid" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faf8fd"/><stop offset="1" stop-color="#b1abc9"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a7a1c0"/><stop offset="1" stop-color="#e5e1ef"/></linearGradient>
+<radialGradient id="iris" cx=".3" cy=".24" r=".82"><stop stop-color="#ff9cc6"/><stop offset="1" stop-color="#e90e78"/></radialGradient>
+<linearGradient id="pupil" x2=".8" y2="1"><stop stop-color="#b12361"/><stop offset="1" stop-color="#6f0b45"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#9487a9" stop-opacity=".29"/><stop offset="1" stop-color="#9487a9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1400" height="185" fill="#fff"/>
+<g transform="translate(0 50)"><ellipse cx="85" cy="108" rx="66" ry="25" fill="url(#shadow)" transform="rotate(8 85 108)"/>
+<g transform="rotate(-27 55 95)"><rect x="14" y="54" width="83" height="81" rx="38" fill="url(#fold)"/><rect x="20" y="54" width="77" height="75" rx="36" fill="url(#lid)"/><path d="M23 83H94M57 55V83" stroke="#aaa2c3" stroke-width="2"/><rect x="51" y="61" width="13" height="21" rx="6" fill="url(#iris)"/></g><path d="M84 87l43 19-17 7 13 15-9 7-13-16-11 13z" fill="#53496f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="149" y="113" fill="#16223a" font-family="Europa, Arial, sans-serif" font-size="40" font-weight="700">Interface and interaction skills</text>
+</g></svg>

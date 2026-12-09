@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="185" viewBox="0 0 1400 185" role="img" aria-labelledby="title">
+<title id="title">Emotional state</title>
+<defs>
+<linearGradient id="lid" x2="0.83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#faf8fd"/><stop offset="1" stop-color="#b1abc9"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a7a1c0"/><stop offset="1" stop-color="#e5e1ef"/></linearGradient>
+<radialGradient id="iris" cx=".3" cy=".24" r=".82"><stop stop-color="#ff9cc6"/><stop offset="1" stop-color="#e90e78"/></radialGradient>
+<linearGradient id="pupil" x2=".8" y2="1"><stop stop-color="#b12361"/><stop offset="1" stop-color="#6f0b45"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#9487a9" stop-opacity=".29"/><stop offset="1" stop-color="#9487a9" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1400" height="185" fill="#fff"/>
+<g transform="translate(0 50)"><ellipse cx="85" cy="108" rx="66" ry="25" fill="url(#shadow)" transform="rotate(8 85 108)"/>
+<circle cx="52" cy="94.5" r="40.5" fill="url(#lid)"/><path d="M31 92q6 9 13 0m16 0q7 9 13 0m-30 14q9 10 19 0" fill="none" stroke="#53496f" stroke-width="4" stroke-linecap="round"/><path d="M103 135c-6-5-24-18-24-29 0-12 14-17 24-6 10-11 24-6 24 6 0 11-18 24-24 29Z" fill="url(#iris)"/><text x="149" y="113" fill="#16223a" font-family="Europa, Arial, sans-serif" font-size="40" font-weight="700">Emotional state</text>
+</g></svg>
