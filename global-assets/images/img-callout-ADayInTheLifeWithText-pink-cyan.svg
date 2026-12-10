@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="370" viewBox="0 0 1400 370" role="img" aria-labelledby="title">
+  <title id="title">A typical day in government</title>
+  <defs>
+    <linearGradient id="cyan" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#36F4EC"/><stop offset="55%" stop-color="#00D1D6"/><stop offset="100%" stop-color="#008BA5"/></linearGradient>
+    <linearGradient id="deep" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#007D9C"/><stop offset="55%" stop-color="#07587D"/><stop offset="100%" stop-color="#073657"/></linearGradient>
+    <linearGradient id="ribbonPink" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#FFABD0"/><stop offset="55%" stop-color="#FF478E"/><stop offset="100%" stop-color="#EC0875"/></linearGradient>
+    <linearGradient id="pink" x1="10%" y1="90%" x2="100%" y2="8%"><stop offset="0%" stop-color="#E9046B"/><stop offset="55%" stop-color="#F92381"/><stop offset="100%" stop-color="#FF83B5"/></linearGradient>
+    <linearGradient id="pinkSpine" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#FF91BB"/><stop offset="55%" stop-color="#F4217A"/><stop offset="100%" stop-color="#9C1259"/></linearGradient>
+    <linearGradient id="spine" x1="0%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#51F4ED"/><stop offset="55%" stop-color="#02B7C5"/><stop offset="100%" stop-color="#005673"/></linearGradient>
+    <linearGradient id="paper" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#FFF9FC"/><stop offset="100%" stop-color="#D5E3F7"/></linearGradient>
+    <linearGradient id="pearl" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#FF9DC5"/><stop offset="55%" stop-color="#FFF4FB"/><stop offset="100%" stop-color="#FFD3E7"/></linearGradient>
+    <linearGradient id="cover" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#8EEBF1"/><stop offset="55%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#C4EAF4"/></linearGradient>
+    <linearGradient id="calendarEdge" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#FF9BC8"/><stop offset="55%" stop-color="#F5E5F5"/><stop offset="100%" stop-color="#8AADCF"/></linearGradient>
+    <linearGradient id="cell" x1="10%" y1="0%" x2="100%" y2="83%"><stop offset="0%" stop-color="#F4F4FC"/><stop offset="55%" stop-color="#DFE4F4"/><stop offset="100%" stop-color="#BDCBE7"/></linearGradient>
+    
+  
+  <clipPath id="ribbonShadowClip" clipPathUnits="userSpaceOnUse"><path d="M0 0C143 0 263 89 302 226c22 79 25 79 99 99 85 23 130 40 183 75H0Z"/></clipPath><radialGradient id="objectShadow"><stop offset="0%" stop-color="#063952" stop-opacity=".55"/><stop offset="50%" stop-color="#07566C" stop-opacity=".25"/><stop offset="100%" stop-color="#07566C" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1400" height="370" fill="#FFFFFF"/>
+  <g aria-hidden="true" transform="translate(0 202) scale(.42)">
+    <path d="M0 0C143 0 263 89 302 226c22 79 25 79 99 99 85 23 130 40 183 75H0Z" fill="url(#cyan)"/>
+    <path d="M0 131c70 49 105 132 167 192 37 36 85 61 127 77H0Z" fill="url(#deep)"/>
+    <path d="M0 227c47 69 80 128 135 173H0Z" fill="url(#ribbonPink)"/><g clip-path="url(#ribbonShadowClip)"><g transform="translate(284 286) rotate(-19)"><ellipse cx="0" cy="0" rx="151" ry="46" fill="url(#objectShadow)"/></g></g>
+    
+    <g transform="rotate(-19 290 195)"><rect x="139" y="89" width="290" height="239" rx="24" fill="url(#calendarEdge)"/><rect x="154" y="87" width="282" height="217" rx="22" fill="#F7FAFF"/><path d="M176 87h238q22 0 22 22v35H154v-35q0-22 22-22z" fill="url(#pink)"/><g fill="url(#cell)"><rect x="192" y="170" width="54" height="45" rx="9"/><rect x="268" y="170" width="54" height="45" rx="9"/><rect x="344" y="170" width="54" height="45" rx="9"/><rect x="192" y="226" width="54" height="45" rx="9"/><rect x="344" y="226" width="54" height="45" rx="9"/></g><rect x="268" y="226" width="54" height="45" rx="9" fill="url(#pink)"/><g fill="none" stroke-linecap="round"><path d="M211 118c-9-65 33-65 23 0m115 0c-9-65 33-65 23 0" stroke="#bc1877" stroke-width="23"/><path d="M208 115c-9-63 31-63 22 0m115 0c-9-63 31-63 22 0" stroke="url(#pinkSpine)" stroke-width="18"/></g></g>
+  </g>
+  <g transform="translate(0 185)" fill="#3A343A" font-family="Europa, 'Century Gothic', Arial, sans-serif" font-weight="700">
+    <text x="235" y="88" font-size="56">A typical day</text>
+    <text x="235" y="124" font-size="29">in government</text>
+  </g>
+</svg>
