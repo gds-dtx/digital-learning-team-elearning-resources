@@ -398,6 +398,9 @@ function updateAppearance() {
   department = fixed ? 'Department of Accessibility' : 'Department of Inaccessibility';
   document.body.classList.toggle('accessible-service', fixed);
   document.title = page.title.replace('Department of Inaccessibility', department);
+  if (selected === 'index' && fixed) {
+    document.title = document.title.replace('inaccessibility specialist', 'accessibility specialist');
+  }
 }
 
 const mount = document.createElement('template');
@@ -406,6 +409,7 @@ for (const link of mount.content.querySelectorAll('a[data-course-return]')) link
 function prepareMain(main) {
   if (selected === 'written') prepareWalkthrough(main);
   if (selected === 'index' && fixed) {
+    main.querySelector('h1').textContent = 'Book an appointment with an accessibility specialist';
     main.querySelector('.start h2 + p').textContent = 'As you book, notice how each step helps you arrange your course review.';
   }
 }
