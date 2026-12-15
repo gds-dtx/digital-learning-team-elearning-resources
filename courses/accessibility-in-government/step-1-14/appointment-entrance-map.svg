@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="232" viewBox="0 0 360 232" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Appointment entrance map</title>
+  <desc id="map-desc">From the front doors, follow the building to the right. The side entrance for appointments is on King Street.</desc>
+  <rect width="360" height="232" fill="#fff"/>
+  <!-- The only road shown is the one named in the appointment instructions. -->
+  <path fill="#eceeef" d="M305 0h55v232h-55z"/>
+  <path d="M305 0v232" stroke="#888888" stroke-width="2"/>
+  <text transform="translate(339 116) rotate(-90)" text-anchor="middle" fill="#283438" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold">King Street</text>
+  <!-- Breaks in the footprint mark the two doors. -->
+  <path fill="#f1f0ef" d="M19 20h236v150H19z"/>
+  <path fill="none" stroke="#39454a" stroke-width="3" d="M91 170H19V20h236v74m0 24v52H119"/>
+  <g fill="#172226" font-family="Arial, Helvetica, sans-serif" font-size="18">
+    <text x="47" y="139">Front doors</text>
+    <text x="216" y="83" text-anchor="end">Side entrance</text>
+    <text x="216" y="105" text-anchor="end">for appointments</text>
+  </g>
+  <path fill="none" stroke="#39454a" stroke-width="1.8" d="M105 146v14m115-62 21 7"/>
+  <!-- The arrow ends at the side door, rather than in the road. -->
+  <path d="M105 174v22h176v-90h-21" fill="none" stroke="#96135e" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <circle cx="105" cy="174" r="4" fill="#96135e"/>
+  <path d="m268 100-10 6 10 6" fill="none" stroke="#96135e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
