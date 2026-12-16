@@ -24,17 +24,7 @@ a:focus-visible, summary:focus-visible { background:#ffdd00; color:var(--ink); }
 .skip { position:fixed; top:1rem; left:1rem; z-index:3; max-width:calc(100% - 2rem); }
 .skip:not(:focus) { width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
 .skip:focus { padding:.6rem .8rem; background:#ffdd00; color:var(--ink); }
-.masthead {
-  background: #07587D linear-gradient(
-    102deg,
-    #A31167 0%,
-    #BF1088 24%,
-    #9C369D 40%,
-    #535AA2 55%,
-    #007489 74%,
-    #07587D 100%
-  );
-}
+.masthead { background:#ca357c; }
 .header-inner { display:flex; flex-wrap:wrap; align-items:flex-end; align-items:last baseline; justify-content:space-between; gap:1rem; padding-block:1rem; }
 .header-inner a { display:block; font-size:1.625rem; border-inline-start:3px solid currentColor; padding-inline-start:.6rem; text-decoration:none; }
 /* GOV.UK’s stacked organisation logo uses a 32px crest above 19px lettering. */
@@ -45,7 +35,8 @@ a:focus-visible, summary:focus-visible { background:#ffdd00; color:var(--ink); }
 .header-inner .inaccessible-home { color:white; }
 
 .header-inner .accessible-home { display:none; }
-:is(.accessible-service, body:has(.accessible-reading:target)) .masthead {
+:where(.accessible-service, body:has(.accessible-reading:target)) .masthead {
+  background:var(--blue);
   color:white;
 }
 :is(.accessible-service, body:has(.accessible-reading:target)) .inaccessible-home { display:none; }
