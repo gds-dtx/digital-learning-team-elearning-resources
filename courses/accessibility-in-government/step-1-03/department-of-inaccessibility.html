@@ -195,6 +195,7 @@ body:has(#booking .completion-action) .footer { display:none; }
     <div class="measure">
       <p class="eyebrow">Written walkthrough</p>
       <h1>Book a course review</h1>
+      <p>The interactive booking needs JavaScript. You can complete the exercise using this written walkthrough.</p>
       <p>This exercise focuses on six accessibility barriers, one at each booking step. They illustrate common issues in digital content. You may spot other barriers as you go. Think about how each one might affect different users. You do not need to enter any information.</p>
 
       <section class="panel" aria-labelledby="step-1">
@@ -255,25 +256,25 @@ body:has(#booking .completion-action) .footer { display:none; }
 <section class="accessible-reading" id="accessible-step-2" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 2 of 6</p><h1>Choose a date</h1>
         <p>Under the date field label, a dark grey hint on white says “Enter the date as DD/MM/YYYY, for example 15/03/2027.”</p>
         <p>Use two digits for the day, two digits for the month and four digits for the year.</p>
-        <p><a href="?page=booking&amp;view=fixed#step-2">Return to this booking step</a></p></section>
+        <p><a href="#step-2">Go to step 2 in the full walkthrough</a></p></section>
 <section class="accessible-reading" id="accessible-step-3" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 3 of 6</p><h1>Find the appointment entrance</h1>
         <p>Find out which entrance to use for your appointment. The map hasn’t loaded. The page reads:</p>
         <p>If the map does not load, use the AI-generated description below to find the entrance for your appointment.</p>
         <p><strong>Map description</strong><br>For your appointment, use the side entrance on King Street.</p>
-      <p><a href="?page=booking&amp;view=fixed#step-3">Return to this booking step</a></p></section><section class="accessible-reading" id="accessible-step-4" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 4 of 6</p><h1>Choose a time</h1>
+      <p><a href="#step-3">Go to step 3 in the full walkthrough</a></p></section><section class="accessible-reading" id="accessible-step-4" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 4 of 6</p><h1>Choose a time</h1>
         <p>The timetable shows 16 appointment times. Each time is in a box with a radio button beside the time and a pink circle below it. Beside each circle is the word “Available” or “Booked”. The key shows a lighter pink circle for available and a darker pink circle for booked.</p>
         <ul>
           <li><strong>Available</strong> at 9:30am, 10am, 11:30am, 12:30pm, 1pm, 2pm, 3:30pm and 4pm.</li>
           <li><strong>Booked</strong> at 9am, 10:30am, 11am, 12pm, 1:30pm, 2:30pm, 3pm and 4:30pm.</li>
         </ul>
         <p>Which available time would you choose?</p>
-      <p><a href="?page=booking&amp;view=fixed#step-4">Return to this booking step</a></p></section><section class="accessible-reading" id="accessible-step-6" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 6 of 6</p><h1>Confirm your booking</h1><p>Confirm your appointment with an accessibility specialist to review your course.</p><div class="notice"><p>You can only change your appointment date before you confirm.</p></div><p>The next item is the “Confirm booking” button.</p><h2>After you confirm</h2><p>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.</p>
+      <p><a href="#step-4">Go to step 4 in the full walkthrough</a></p></section><section class="accessible-reading" id="accessible-step-6" tabindex="-1"><p class="eyebrow">Written walkthrough · Step 6 of 6</p><h1>Confirm your booking</h1><p>Confirm your appointment with an accessibility specialist to review your course.</p><div class="notice"><p>You can only change your appointment date before you confirm.</p></div><p>The next item is the “Confirm booking” button.</p><h2>After you confirm</h2><p>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.</p>
 <p>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.</p>
-<p>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.</p><p><a href="?page=booking&amp;view=fixed#step-6">Return to this booking step</a></p></section>
+<p>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.</p><p><a href="#step-6">Go to step 6 in the full walkthrough</a></p></section>
       <section aria-labelledby="walkthrough-complete">
         <h2 id="walkthrough-complete">Walkthrough complete</h2>
         <p class="completion-action"><a class="button course-return" href="#course-steps">Return to course</a></p>
-        <p><a href="?page=booking#new-booking">Start a new booking</a></p>
+        <p><a href="#main">Restart the written walkthrough</a></p>
       </section>
     </div>
   </main>
@@ -643,7 +644,7 @@ function prepareCourseReturn() {
           else location.assign(link.href);
         });
         link.before(back);
-        link.classList.remove('button');
+        link.classList.remove('button', 'course-return');
         link.textContent = 'Open the FutureLearn course step';
       }
     }
@@ -1044,7 +1045,8 @@ if (selected === 'booking') {
     render(false);
     if (hadError) validateStep(false);
   };
-  render(false);
+  // Match in-page navigation when a walkthrough links back to a specific step.
+  render(/^#step-[1-6](?:-change)?$/.test(location.hash));
 })();
 
 
