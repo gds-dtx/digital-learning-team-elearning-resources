@@ -724,6 +724,18 @@ if (selected === 'booking') {
       safe(state.date) + '"></div>';
   }
 
+  function bookedTimeMessage(time) {
+    const times = Object.keys(slots);
+    const selected = times.indexOf(time);
+    // The slots are in half-hour order. Prefer the later time if two are equally close.
+    for (let distance = 1; distance < times.length; distance++) {
+      const nearby = [times[selected + distance], times[selected - distance]];
+      const suggestion = nearby.find(candidate => slots[candidate]);
+      if (suggestion) return time + ' is already booked. Try ' + suggestion + ' instead.';
+    }
+    return 'No appointment times are available. You can skip this step.';
+  }
+
   function timeField() {
     function marker(status) {
       return '<span class="time-marker ' + status.toLowerCase() + '" aria-hidden="true"></span>';
@@ -914,7 +926,7 @@ if (selected === 'booking') {
       const choice = root.querySelector('input[name="time"]:checked');
       if (!choice) return showError('time-error', 'input[name="time"]', 'Choose an appointment time.', '', focus);
       state.time = choice.value;
-      if (!slots[state.time]) return showError('time-error', 'input[name="time"]:checked', 'That time is booked. Choose another time.', '', focus);
+      if (!slots[state.time]) return showError('time-error', 'input[name="time"]:checked', bookedTimeMessage(state.time), '', focus);
     }
     return true;
   }
