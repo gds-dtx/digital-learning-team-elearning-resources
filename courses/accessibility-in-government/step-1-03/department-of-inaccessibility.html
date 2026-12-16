@@ -148,6 +148,13 @@ img { max-width:100%; height:auto; }
       .slot:focus-within { outline-color: Highlight; }
     }
     .accessible-reading:not(:target), .measure:has(> .accessible-reading:target) > :not(.accessible-reading:target) { display: none; }
+    /* A no-script skip link must keep the current written step targeted. */
+    noscript > .skip[href^="#accessible-"],
+    noscript:has(.accessible-reading:target) > .skip[href="#main"] { display: none; }
+    noscript:has(#accessible-step-2:target) > .skip[href="#accessible-step-2"],
+    noscript:has(#accessible-step-3:target) > .skip[href="#accessible-step-3"],
+    noscript:has(#accessible-step-4:target) > .skip[href="#accessible-step-4"],
+    noscript:has(#accessible-step-6:target) > .skip[href="#accessible-step-6"] { display: block; }
     .booking-reference { font-size: 1.75rem; font-weight: 700; overflow-wrap: anywhere; }
     .unloaded-map { display: grid; align-content: center; max-width: 33rem; min-block-size: 9rem; padding: 1rem; margin-block: 1rem; background: #f7f7f7; border: 1px solid var(--line); }
     .unloaded-map img { display: block; max-inline-size: 100%; color: var(--ink); font: inherit; }
@@ -190,6 +197,10 @@ body:has(#booking .completion-action) .footer { display:none; }
 </svg>
 <noscript>
   <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip" href="#accessible-step-2">Skip to main content</a>
+  <a class="skip" href="#accessible-step-3">Skip to main content</a>
+  <a class="skip" href="#accessible-step-4">Skip to main content</a>
+  <a class="skip" href="#accessible-step-6">Skip to main content</a>
   <header class="masthead"><div class="wrap header-inner"><a href="#main" class="inaccessible-home" aria-label="Department of Inaccessibility home"><svg class="department-logo" viewBox="0 0 380 355" aria-hidden="true" focusable="false" fill="currentColor"><use href="#department-crest"/></svg><span class="department-name"><span>Department of</span> <span>Inaccessibility</span></span></a><a class="accessible-home" href="#main" aria-label="Department of Accessibility home"><svg class="department-logo" viewBox="0 0 380 355" aria-hidden="true" focusable="false" fill="currentColor"><use href="#department-crest-upright"/></svg><span class="department-name"><span>Department of</span> <span>Accessibility</span></span></a><span class="training-label">Fictional service</span></div></header>
   <main id="main" class="wrap" tabindex="-1">
     <div class="measure">
@@ -326,6 +337,7 @@ function updateServiceLinks(container) {
 }
 
 const dateFormat = 'DD/MM/YYYY';
+const storageKey = 'doi-specialist-review-6-v1-' + (comparing ? 'improved' : 'original');
 const sample = {
   course: 'Introduction to service design',
   courseDetails: 'How to plan and test a public service',
@@ -363,6 +375,9 @@ function prepareWalkthrough(main) {
   const measure = main.querySelector('.measure');
   const target = /^#(?:accessible-)?step-([1-6])$/.exec(location.hash);
   const isolated = Boolean(target && comparing);
+  let completed = false;
+  try { completed = JSON.parse(sessionStorage.getItem(storageKey))?.confirmed === true; }
+  catch { /* The walkthrough also works when storage is unavailable. */ }
   if (fixed) {
     measure.querySelector('h1 + p').textContent = 'Follow the six booking steps in words. You do not need to enter any information.';
     for (const reading of measure.querySelectorAll('.accessible-reading')) {
@@ -407,8 +422,14 @@ function prepareWalkthrough(main) {
       paragraph.append(link);
       section.append(paragraph);
     }
-    link.href = '?page=booking#step-' + step + (change ? '-change' : '');
-    link.textContent = (returning ? 'Return to booking step ' : 'Go to booking step ') + step;
+    if (completed) {
+      // Completed bookings are locked. Start again only on explicit request.
+      link.href = '?page=booking#new-booking-step-' + step;
+      link.textContent = 'Start a new booking at step ' + step;
+    } else {
+      link.href = '?page=booking#step-' + step + (change ? '-change' : '');
+      link.textContent = (returning ? 'Return to booking step ' : 'Go to booking step ') + step;
+    }
   }
   if (!isolated) return;
   const heading = measure.querySelector('#step-' + target[1]);
@@ -420,8 +441,8 @@ function prepareWalkthrough(main) {
   heading.replaceWith(title);
   panel.className = '';
   if (location.hash.startsWith('#accessible-')) {
-    panel.id = location.hash.slice(1);
-    panel.tabIndex = -1;
+    title.id = location.hash.slice(1);
+    panel.setAttribute('aria-labelledby', title.id);
   }
   panel.querySelector('.eyebrow').textContent = 'Written walkthrough · Step ' + target[1] + ' of 6';
   measure.replaceChildren(panel);
@@ -439,7 +460,10 @@ function updateAppearance() {
 
 const mount = document.createElement('template');
 mount.innerHTML = page.body;
-for (const link of mount.content.querySelectorAll('a[data-course-return]')) link.href = courseReturnUrl;
+for (const link of mount.content.querySelectorAll('a[data-course-return]')) {
+  link.href = courseReturnUrl;
+  link.target = '_top';
+}
 function prepareMain(main) {
   if (selected === 'written') prepareWalkthrough(main);
   if (selected === 'index' && fixed) {
@@ -658,7 +682,6 @@ if (selected === 'booking') {
   'use strict';
 
   const root = document.querySelector('#booking');
-  const storageKey = 'doi-specialist-review-6-v1-' + (comparing ? 'improved' : 'original');
   const slots = {
     '9am': false, '9:30am': true, '10am': true, '10:30am': false,
     '11am': false, '11:30am': true, '12pm': false, '12:30pm': true,
@@ -675,16 +698,20 @@ if (selected === 'booking') {
     'Confirm your booking'
   ];
   const complexInstruction = 'To help the accessibility specialist make the necessary preparations for your appointment, please provide, in the order in which the boxes appear below, the name under which the course is offered, a brief description of the subject matter it covers, an indication of the group of learners for whom it is intended and, finally, an estimate of the time a learner would normally need to complete it.';
-  const warning = '<div class="notice"><p>You can only change your appointment date before you confirm.</p></div>';
+  const warning = '<div class="notice" id="date-warning"><p>You can only change your appointment date before you confirm.</p></div>';
   const empty = () => ({course: '', courseDetails: '', audience: '', courseDuration: '', date: '', time: '', confirmed: false, skippedConfirmation: false});
   let state = empty();
-  // Keep review edits separate so leaving without saving cannot change the booking.
+  // A previously accepted answer stays saved until Continue or Save changes.
+  let completedThrough = 0;
+  let failedRoute = null;
   let editing = null;
   let pendingEdit;
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
       pendingEdit = saved.pendingEdit;
+      if (Number.isInteger(saved.completedThrough)) completedThrough = Math.max(0, Math.min(5, saved.completedThrough));
+      if (typeof saved.failedRoute === 'string') failedRoute = saved.failedRoute;
       for (const {key, max} of courseQuestions) {
         if (typeof saved[key] === 'string') state[key] = saved[key].slice(0, max);
       }
@@ -705,15 +732,15 @@ if (selected === 'booking') {
 
   function save() {
     const booking = editing ? editing.original : state;
-    const draft = editing ? {step: editing.step, values: state} : undefined;
-    try { sessionStorage.setItem(storageKey, JSON.stringify({...booking, dateFormat, pendingEdit: draft})); }
+    const draft = editing ? {step: editing.step, change: editing.change, values: state} : undefined;
+    try { sessionStorage.setItem(storageKey, JSON.stringify({...booking, dateFormat, completedThrough, failedRoute, pendingEdit: draft})); }
     catch { /* Keep the current in-memory booking. */ }
   }
 
-  function beginEdit(step) {
-    editing = {step, original: {...state}};
+  function beginEdit(step, change) {
+    editing = {step, change, original: {...state}};
     // A learner may have opened the written instructions while editing.
-    if (pendingEdit?.step !== step) return;
+    if (pendingEdit?.step !== step || (pendingEdit.change ?? true) !== change) return;
     const fields = step === 1 ? courseQuestions : [{key: step === 2 ? 'date' : 'time', max: 20}];
     for (const {key, max} of fields) {
       const value = pendingEdit.values?.[key];
@@ -822,7 +849,7 @@ if (selected === 'booking') {
     // The empty image data represents the same failed map request in both training versions.
     return '<p>Find out which entrance to use for your appointment.</p>' +
       '<p>If the map does not load, use the AI-generated description below to find the entrance for your appointment.</p>' +
-      '<div class="unloaded-map"><img src="data:image/png;base64," alt="' + description + '"></div>';
+      '<div class="unloaded-map"><img id="entrance-description" src="data:image/png;base64," alt="' + description + '"></div>';
   }
 
   function reviewParagraph() {
@@ -866,48 +893,60 @@ if (selected === 'booking') {
   function receipt() {
     return '<h1 tabindex="-1">' + (state.skippedConfirmation ? 'Example booking confirmation' : 'Booking confirmed') + '</h1>' +
       '<p>Your booking reference is <strong>DI-204</strong>.</p>' + summaryList(bookingRows()) +
-      '<p class="completion-action"><a class="button course-return" data-course-return href="' + courseReturnUrl + '">Return to course</a></p>' +
+      '<p class="completion-action"><a class="button course-return" data-course-return target="_top" href="' + courseReturnUrl + '">Return to course</a></p>' +
       '<p><a id="restart" href="#new-booking">Start a new booking</a></p>';
   }
 
   const views = [courseField, dateField, entrance, timeField, review, confirmStep];
 
   function render(focus = true) {
-    const {step, change} = readRoute();
-    if (editing && (!change || editing.step !== step)) finishEdit(false);
-    if (location.hash === '#new-booking') {
+    const restart = /^#new-booking(?:-step-([1-6]))?$/.exec(location.hash);
+    if (restart) {
       state = empty();
+      editing = null;
+      pendingEdit = undefined;
+      completedThrough = 0;
+      failedRoute = null;
+      history.replaceState(history.state, '', '#step-' + (restart[1] || 1));
       save();
-      history.replaceState(history.state, '', '#step-1');
     }
+    const {step, change} = readRoute();
+    if (failedRoute !== (location.hash || '#step-1')) failedRoute = null;
+    if (editing && (editing.step !== step || editing.change !== change)) finishEdit(false);
     if (state.confirmed) {
       if (location.hash !== '#receipt') history.replaceState(history.state, '', '#receipt');
       root.innerHTML = receipt();
       document.title = 'Booking confirmation – ' + department;
     } else {
       // A learner arriving at a later step uses example data for earlier unanswered questions.
+      completedThrough = Math.max(completedThrough, step - 1);
       for (let previous = 1; previous < Math.min(step, 5); previous++) completeField(previous);
-      if (change && !editing) beginEdit(step);
+      if (!editing && (change || (step <= completedThrough && [1, 2, 4].includes(step)))) beginEdit(step, change);
       pendingEdit = undefined;
       const viewQuery = fixed ? '&amp;view=fixed' : comparing ? '&amp;compare=1' : '';
       const back = change ? '#step-5' : step > 1 ? '#step-' + (step - 1) : '?page=index' + viewQuery;
       const action = step === 6 ? 'Confirm booking' : change ? 'Save changes' : 'Continue';
+      const description = fixed && ({3: 'entrance-description', 6: 'date-warning'})[step];
+      const describedBy = description ? ' aria-describedby="' + description + '"' : '';
       root.innerHTML = '<nav class="booking-nav" aria-label="Previous page"><a class="back" href="' + back + '">Back</a></nav>' +
         '<p class="eyebrow" id="step-progress">Step ' + step + ' of 6</p><h1 tabindex="-1" aria-describedby="step-progress">' + titles[step - 1] + '</h1>' +
-        '<form id="booking-form" novalidate>' + views[step - 1]() + '<div class="actions"><button class="button" type="submit">' + action + '</button></div></form>' +
+        '<form id="booking-form" novalidate>' + views[step - 1]() + '<div class="actions"><button class="button" type="submit"' + describedBy + '>' + action + '</button></div></form>' +
         (step === 6 ? afterConfirmButton() : '') +
         '<nav class="journey-tools" aria-label="Other ways to take part"><a class="secondary-link" href="?page=written' + viewQuery + (change ? '&amp;change=1' : '') + '#' + (fixed && [2, 3, 4, 6].includes(step) ? 'accessible-' : '') + 'step-' +
         step + '">Read this step</a><a class="secondary-link" id="skip-step" href="' + (step === 6 ? '#receipt' : '#step-' + (change ? 5 : step + 1)) + '">' + (change ? 'Cancel changes' : 'Skip this step') + '</a></nav>';
       document.title = titles[step - 1] + ' – ' + department;
+      // Recreate a submitted error and its hint after reading the walkthrough.
+      if (failedRoute) validateStep(false);
     }
     syncVersionLinks();
-    if (focus) root.querySelector('h1').focus();
+    if (focus) (root.querySelector('.booking-error-summary') || root.querySelector('h1')).focus();
     refreshCourseReturnOptions?.();
   }
 
   function next(skipped) {
     const {step, change} = readRoute();
-    if (change) finishEdit(!skipped);
+    failedRoute = null;
+    if (editing) finishEdit(!skipped);
     else if (skipped) completeField(step);
     if (step === 6) {
       state.confirmed = true;
@@ -933,9 +972,14 @@ if (selected === 'booking') {
       const error = input.closest('.booking-field').querySelector('.error');
       error.textContent = message;
       error.hidden = false;
-      input.setAttribute('aria-invalid', 'true');
-      const hint = input.getAttribute('aria-describedby');
-      input.setAttribute('aria-describedby', [error.id, hint].filter(Boolean).join(' '));
+      // An empty group can be entered from either direction with Tab.
+      const affected = input.type === 'radio' && !input.checked
+        ? root.querySelectorAll('input[name="time"]') : [input];
+      for (const field of affected) {
+        field.setAttribute('aria-invalid', 'true');
+        const hint = field.getAttribute('aria-describedby');
+        field.setAttribute('aria-describedby', [error.id, hint].filter(Boolean).join(' '));
+      }
       const item = document.createElement('li');
       item.id = 'summary-' + input.id;
       const link = document.createElement('a');
@@ -969,6 +1013,7 @@ if (selected === 'booking') {
     const summary = root.querySelector('.booking-error-summary');
     if (summary && !summary.querySelector('li')) {
       summary.remove();
+      failedRoute = null;
       document.title = document.title.replace(/^Error: /, '');
     }
   }
@@ -977,15 +1022,15 @@ if (selected === 'booking') {
     const field = event.target;
     if (!Object.hasOwn(state, field.name) || typeof state[field.name] !== 'string') return;
     state[field.name] = field.value;
-    save();
     if (field.value.trim()) clearFieldError(field.closest('.booking-field'));
+    save();
   });
 
   function validateStep(focus) {
     const {step} = readRoute();
     const errors = [];
     for (const previous of root.querySelectorAll('[aria-invalid]')) {
-      clearFieldError(previous.closest('.booking-field'));
+      if (previous.hasAttribute('aria-invalid')) clearFieldError(previous.closest('.booking-field'));
     }
     if (step === 1) {
       for (const [index, question] of courseQuestions.entries()) {
@@ -1019,15 +1064,14 @@ if (selected === 'booking') {
         if (!slots[state.time]) errors.push({input: choice, message: bookedTimeMessage(state.time)});
       }
     }
+    failedRoute = errors.length ? (location.hash || '#step-1') : null;
+    save();
     return presentErrors(errors, focus);
   }
 
   root.addEventListener('submit', event => {
     event.preventDefault();
-    if (validateStep(true)) {
-      save();
-      next(false);
-    }
+    if (validateStep(true)) next(false);
   });
 
   root.addEventListener('click', event => {
@@ -1040,13 +1084,9 @@ if (selected === 'booking') {
   window.addEventListener('hashchange', () => {
     if (location.hash !== '#main') render();
   });
-  refreshBookingView = () => {
-    const hadError = root.querySelector('[aria-invalid="true"]') !== null;
-    render(false);
-    if (hadError) validateStep(false);
-  };
+  refreshBookingView = () => render(false);
   // Match in-page navigation when a walkthrough links back to a specific step.
-  render(/^#step-[1-6](?:-change)?$/.test(location.hash));
+  render(/^#(?:new-booking-)?step-[1-6](?:-change)?$/.test(location.hash));
 })();
 
 
