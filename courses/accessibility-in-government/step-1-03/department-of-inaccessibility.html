@@ -13,7 +13,7 @@
   --fuchsia: #de00a5;
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin:0; display:flex; flex-direction:column; min-height:100vh; background:white; font-size:1.1875rem; line-height:1.5; }
+body { margin:0; display:flex; flex-direction:column; min-height:100vh; background:white; font-size:1.1875rem; line-height:1.5; overflow-wrap:anywhere; }
 .wrap { width:min(60rem, calc(100% - 3.75rem)); margin-inline:auto; }
 .measure { max-width:40rem; }
 a { color:var(--blue); text-underline-offset:.17em; text-decoration-thickness:1px; }
@@ -32,7 +32,9 @@ a:focus-visible, summary:focus-visible { background:#ffdd00; color:var(--ink); }
 .department-name { display:block; font-weight:400; line-height:1.1; }
 .department-name span { display:block; }
 .training-label { margin-inline-start:auto; color:white; font-size:1.1875rem; font-weight:700; line-height:1.3; text-align:end; }
-.header-inner .inaccessible-home { color:var(--ink); border-color:var(--fuchsia); }
+.header-inner .inaccessible-home, .header-inner .training-label { color:#000; }
+.header-inner .inaccessible-home { border-color:var(--fuchsia); }
+:is(.accessible-service, body:has(.accessible-reading:target)) .training-label { color:white; }
 
 .header-inner .accessible-home { display:none; }
 :is(.accessible-service, body:has(.accessible-reading:target)) .masthead {
@@ -45,14 +47,18 @@ a:focus-visible, summary:focus-visible { background:#ffdd00; color:var(--ink); }
 .service-version { position:sticky; top:0; z-index:1; background:white; border-bottom:1px solid var(--line); }
 .service-version .wrap { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .875rem; padding-block:.38rem; font-size:1rem; }
 .service-version strong { font-size:.9375rem; }
-.service-version .choices { display:inline-flex; }
+.service-version .choices { display:inline-flex; flex-wrap:wrap; }
 .service-version a { display:inline-block; border:1px solid var(--grey); padding:.3rem .65rem; line-height:1.4; font-weight:bold; }
 .service-version a + a { border-inline-start:0; }
 .service-version a[aria-current] { color:white; background:var(--ink); text-decoration:none; }
 .service-version a:focus-visible { position:relative; z-index:1; background:#ffdd00; color:var(--ink); }
 html:has(.service-version) { scroll-padding-top:4rem; }
-@media (max-width:36rem) { .service-version .wrap { gap:.2rem .5rem; } }
-@media (max-height:30rem), (max-width:20rem) {
+@media (max-width:36rem) {
+  .service-version .wrap { gap:.2rem .5rem; }
+  .service-version .choices { gap:.35rem; }
+  .service-version a + a { border-inline-start:1px solid var(--grey); }
+}
+@media (max-height:30rem), (max-width:36rem) {
   .service-version { position:static; }
   html:has(.service-version) { scroll-padding-top:0; }
 }
@@ -117,6 +123,9 @@ img { max-width:100%; height:auto; }
     .booking-error-summary { border: 4px solid #d4351c; padding: 1rem; margin-block: 1rem; }
     .booking-error-summary h2 { margin-top: 0; }
     .booking-error-summary a { color: #942514; font-weight: bold; }
+    .booking-error-summary :last-child { margin-bottom: 0; }
+    .booking-error-summary:focus { outline: 3px solid var(--ink); box-shadow: 0 0 0 5px #ffdd00; }
+    :focus { scroll-margin-block: .5rem; }
     .booking-field input#review-date { width: 12rem; }
     .booking-field [aria-invalid="true"] { border-color: #b10e1e; }
     .booking-field .pale { color: #ededed; background: white; }
@@ -131,7 +140,7 @@ img { max-width:100%; height:auto; }
     .slot input[type=radio] { width: 1.125rem; height: 1.125rem; margin: .08rem 0 0; }
     .slot-time, .slot-status { grid-column: 2; }
     .slot-time { font-weight: bold; }
-    .slot-status { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 1.25em; }
+    .slot-status { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 1.25em; min-inline-size: 0; }
     .slot:has(input:checked) { outline: 2px solid currentColor; outline-offset: -2px; }
     .slot:focus-within { outline: 3px solid var(--ink); outline-offset: 0; box-shadow: 0 0 0 5px #ffdd00; }
     @media (forced-colors: active) {
@@ -159,10 +168,16 @@ img { max-width:100%; height:auto; }
     .booking-summary div { display: grid; grid-template-columns: minmax(5rem, 1fr) 2fr; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #b1b4b6; }
     .booking-summary dt { font-weight: 700; }
     .booking-summary dd { margin: 0; }
+    @media (max-width: 28rem) {
+      .booking-summary div { grid-template-columns: 1fr; gap: .15rem; }
+    }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: -1px; white-space: nowrap; }
   .course-tab-hint { display:block; margin-block-end:.5rem; }
 .course-back { font:inherit; padding:0; border:0; background:transparent; color:var(--blue); text-decoration:underline; cursor:pointer; }
 .completion-action button + a { display:block; width:fit-content; margin-block-start:.75rem; }
+/* The confirmation and walkthrough already have a return action in the main content. */
+body:has(main .completion-action) .footer :is([data-course-return], .course-back, .course-tab-hint),
+body:has(#booking .completion-action) .footer { display:none; }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
@@ -226,7 +241,7 @@ img { max-width:100%; height:auto; }
       <section class="panel" aria-labelledby="step-6">
         <p class="eyebrow">Step 6 of 6</p>
         <h2 id="step-6" tabindex="-1">Confirm the booking</h2>
-        <p>Check your course title, date and time. The page then shows the “Confirm booking” button.</p>
+        <p>Confirm your appointment with an accessibility specialist to review your course. The page then shows the “Confirm booking” button.</p>
         <h3>After you confirm</h3>
         <p>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.</p>
         <p>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.</p>
@@ -270,7 +285,7 @@ img { max-width:100%; height:auto; }
 </nav></div></footer>
 </noscript>
 <script>
-const pages = {"index":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure start\">\n      \u003ch1>Book an appointment with an inaccessibility specialist\u003c/h1>\n      \u003ch2>Before you start\u003c/h2>\n      \u003cul>\n        \u003cli>This exercise focuses on six accessibility barriers, one at each booking step. They illustrate common issues in digital content. You may spot other barriers as you go. Think about how each one might affect different users.\u003c/li>\n        \u003cli>Use fictional details when completing the booking. You don't need to provide any real personal information.\u003c/li>\n        \u003cli>You can skip any step or use the written walkthrough if you prefer.\u003c/li>\n      \u003c/ul>\n      \u003cp class=\"start-action\">\u003ca class=\"button start-button\" href=\"?page=booking#new-booking\">Start now\u003c/a>\u003c/p>\n      \u003cp>\u003ca href=\"?page=written\">Use the written walkthrough\u003c/a>\u003c/p>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Book an appointment with an inaccessibility specialist – Department of Inaccessibility"},"booking":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain class=\"wrap\" id=\"main\" tabindex=\"-1\">\n    \u003cdiv class=\"measure review-content\" id=\"booking\">\u003c/div>\n    \u003cnoscript>\u003ch1>Book an accessibility review\u003c/h1>\u003cp>\u003ca href=\"?page=written\">Follow the same booking in the written walkthrough.\u003c/a>\u003c/p>\u003c/noscript>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Book an accessibility review – Department of Inaccessibility"},"written":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure\">\n      \u003cp class=\"eyebrow\">Written walkthrough\u003c/p>\n      \u003ch1>Book a course review\u003c/h1>\n      \u003cp>This exercise focuses on six accessibility barriers, one at each booking step. They illustrate common issues in digital content. You may spot other barriers as you go. Think about how each one might affect different users. You do not need to enter any information.\u003c/p>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-1\">\n        \u003cp class=\"eyebrow\">Step 1 of 6\u003c/p>\n        \u003ch2 id=\"step-1\" tabindex=\"-1\">Tell us about the course\u003c/h2>\n        \u003cp>The form has four boxes labelled “Detail 1” to “Detail 4”. A paragraph above them says:\u003c/p>\n        \u003cblockquote class=\"notice\">\u003cp>To help the accessibility specialist make the necessary preparations for your appointment, please provide, in the order in which the boxes appear below, the name under which the course is offered, a brief description of the subject matter it covers, an indication of the group of learners for whom it is intended and, finally, an estimate of the time a learner would normally need to complete it.\u003c/p>\u003c/blockquote>\n        \u003cp>The person booking enters “Introduction to service design”, “How to plan and test a public service”, “New starters in government” and “45 minutes”.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-2\">\n        \u003cp class=\"eyebrow\">Step 2 of 6\u003c/p>\n        \u003ch2 id=\"step-2\" tabindex=\"-1\">Choose a date\u003c/h2>\n        \u003cp>Under the date field label, a very pale grey hint on white says “Enter the date as DD/MM/YYYY, for example 15/03/2027.”\u003c/p>\n        \u003cp>Use two digits for the day, two digits for the month and four digits for the year.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-3\">\n        \u003cp class=\"eyebrow\">Step 3 of 6\u003c/p>\n        \u003ch2 id=\"step-3\" tabindex=\"-1\">Find the entrance\u003c/h2>\n        \u003cp>Find out which entrance to use for your appointment. The map hasn’t loaded. The page reads:\u003c/p>\n        \u003cp>If the map does not load, use the AI-generated description below to find the entrance for your appointment.\u003c/p>\n        \u003cp>\u003cstrong>Map description\u003c/strong>\u003cbr>A map of the Department of Inaccessibility building.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-4\">\n        \u003cp class=\"eyebrow\">Step 4 of 6\u003c/p>\n        \u003ch2 id=\"step-4\" tabindex=\"-1\">Choose a time\u003c/h2>\n        \u003cp>The timetable shows 16 appointment times. Each time is in a box with a radio button beside the time and a pink circle below it. The key shows a lighter pink circle for available and a darker pink circle for booked.\u003c/p>\n        \u003cul>\n          \u003cli>\u003cstrong>Available\u003c/strong> at 9:30am, 10am, 11:30am, 12:30pm, 1pm, 2pm, 3:30pm and 4pm.\u003c/li>\n          \u003cli>\u003cstrong>Booked\u003c/strong> at 9am, 10:30am, 11am, 12pm, 1:30pm, 2:30pm, 3pm and 4:30pm.\u003c/li>\n        \u003c/ul>\n        \u003cp>Which available time would you choose?\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-5\">\n        \u003cp class=\"eyebrow\">Step 5 of 6\u003c/p>\n        \u003ch2 id=\"step-5\" tabindex=\"-1\">Read the appointment details\u003c/h2>\n        \u003cp>Check the course details, appointment date and time for this example booking.\u003c/p>\n        \u003cp>\u003cstrong>Course details\u003c/strong> The course you want the accessibility specialist to review is Introduction to service design and this is the title you’ll see on your booking confirmation. For this course you entered “How to plan and test a public service” as the description, “New starters in government” as the intended learners and “45 minutes” as the time it takes to complete. \u003cstrong>Appointment date\u003c/strong> the date you chose for the specialist to review your course is 15/03/2027 and you can check this against the date you entered earlier in the booking \u003cstrong>Appointment time\u003c/strong> of the times shown for that day you chose 10am which is when your appointment with the accessibility specialist will start\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-6\">\n        \u003cp class=\"eyebrow\">Step 6 of 6\u003c/p>\n        \u003ch2 id=\"step-6\" tabindex=\"-1\">Confirm the booking\u003c/h2>\n        \u003cp>Check your course title, date and time. The page then shows the “Confirm booking” button.\u003c/p>\n        \u003ch3>After you confirm\u003c/h3>\n        \u003cp>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.\u003c/p>\n        \u003cp>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.\u003c/p>\n        \u003cp>The confirmation page has three rows. The first gives the name of your course. The next two show the date you chose and the time your appointment starts.\u003c/p>\n        \u003cp>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.\u003c/p>\n        \u003cp>A grey text box sits to the right of the last paragraph. On a small screen, it sits below the paragraph.\u003c/p>\n        \u003cdiv class=\"booking-note-end\">\u003cdiv class=\"date-change-box\">You can only change your appointment date before you confirm.\u003c/div>\u003cp>Starting a new booking takes you back to the first step. You can use the same example course to try a different date or time, or enter details for a different course.\u003c/p>\u003c/div>\n        \u003cp>Decide whether to keep your date or change it before you confirm. Once you confirm, your booking reference is \u003cstrong>DI-204\u003c/strong>.\u003c/p>\n      \u003c/section>\n\n\u003csection class=\"accessible-reading\" id=\"accessible-step-2\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 2 of 6\u003c/p>\u003ch1>Choose a date\u003c/h1>\n        \u003cp>Under the date field label, a dark grey hint on white says “Enter the date as DD/MM/YYYY, for example 15/03/2027.”\u003c/p>\n        \u003cp>Use two digits for the day, two digits for the month and four digits for the year.\u003c/p>\n        \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-2\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\n\u003csection class=\"accessible-reading\" id=\"accessible-step-3\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 3 of 6\u003c/p>\u003ch1>Find the appointment entrance\u003c/h1>\n        \u003cp>Find out which entrance to use for your appointment. The map hasn’t loaded. The page reads:\u003c/p>\n        \u003cp>If the map does not load, use the AI-generated description below to find the entrance for your appointment.\u003c/p>\n        \u003cp>\u003cstrong>Map description\u003c/strong>\u003cbr>For your appointment, use the side entrance on King Street.\u003c/p>\n      \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-3\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\u003csection class=\"accessible-reading\" id=\"accessible-step-4\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 4 of 6\u003c/p>\u003ch1>Choose a time\u003c/h1>\n        \u003cp>The timetable shows 16 appointment times. Each time is in a box with a radio button beside the time and a pink circle below it. Beside each circle is the word “Available” or “Booked”. The key shows a lighter pink circle for available and a darker pink circle for booked.\u003c/p>\n        \u003cul>\n          \u003cli>\u003cstrong>Available\u003c/strong> at 9:30am, 10am, 11:30am, 12:30pm, 1pm, 2pm, 3:30pm and 4pm.\u003c/li>\n          \u003cli>\u003cstrong>Booked\u003c/strong> at 9am, 10:30am, 11am, 12pm, 1:30pm, 2:30pm, 3pm and 4:30pm.\u003c/li>\n        \u003c/ul>\n        \u003cp>Which available time would you choose?\u003c/p>\n      \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-4\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\u003csection class=\"accessible-reading\" id=\"accessible-step-6\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 6 of 6\u003c/p>\u003ch1>Confirm your booking\u003c/h1>\u003cp>Confirm your appointment with an accessibility specialist to review your course.\u003c/p>\u003cdiv class=\"notice\">\u003cp>You can only change your appointment date before you confirm.\u003c/p>\u003c/div>\u003cp>The next item is the “Confirm booking” button.\u003c/p>\u003ch2>After you confirm\u003c/h2>\u003cp>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.\u003c/p>\n\u003cp>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.\u003c/p>\n\u003cp>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.\u003c/p>\u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-6\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\n      \u003csection aria-labelledby=\"walkthrough-complete\">\n        \u003ch2 id=\"walkthrough-complete\">Walkthrough complete\u003c/h2>\n        \u003cp class=\"completion-action\">\u003ca class=\"button course-return\" data-course-return>Return to course\u003c/a>\u003c/p>\n        \u003cp>\u003ca href=\"?page=booking#new-booking\">Start a new booking\u003c/a>\u003c/p>\n      \u003c/section>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca href=\"?page=index\">Activity start page\u003c/a>\n\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Written booking walkthrough – Department of Inaccessibility"},"review":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure\">\n      \u003cp class=\"eyebrow\">After your discussion\u003c/p>\n      \u003ch1>Help improve the guidance\u003c/h1>\n      \u003cp>When you chose an appointment time, the team used colour to show whether it was available. Alex’s team made that decision using the Department’s guidance manual. Here’s one example of its advice.\u003c/p>\n      \u003cblockquote class=\"notice\">\n        \u003cp>“Show completed sections with a green dot and sections needing attention with a red dot.”\u003c/p>\n        \u003ccite>Digital Service Inaccessibility Guidance Manual, section 4\u003c/cite>\n      \u003c/blockquote>\n      \u003cp>The same advice affected the manual’s own status table. Someone who cannot tell the dots apart cannot see which sections still need attention.\u003c/p>\n      \u003ch2>Improve the manual\u003c/h2>\n      \u003cp>Return to FutureLearn and download the practice manual or the accessible alternative worksheet. Keep the same copy as you work through the activities. You’ll correct the advice and improve how the document presents it.\u003c/p>\n      \u003csection class=\"panel\" aria-labelledby=\"week-3\">\n        \u003ch2 id=\"week-3\">After Activity 7 in Week 3\u003c/h2>\n        \u003cp>Compare your manual with the model answer in FutureLearn. Then try the booking again to see how Alex’s team used the revised guidance. What difference does a change make for someone booking a review?\u003c/p>\n        \u003ca class=\"button\" href=\"?page=booking&view=fixed\">Try the accessible booking service\u003c/a>\n      \u003c/section>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca href=\"?page=index\">Activity start page\u003c/a>\n\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Help improve the guidance – Department of Inaccessibility"}};
+const pages = {"index":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure start\">\n      \u003ch1>Book an appointment with an inaccessibility specialist\u003c/h1>\n      \u003ch2>Before you start\u003c/h2>\n      \u003cul>\n        \u003cli>This exercise focuses on six accessibility barriers, one at each booking step. They illustrate common issues in digital content. You may spot other barriers as you go. Think about how each one might affect different users.\u003c/li>\n        \u003cli>Use fictional details when completing the booking. You don't need to provide any real personal information.\u003c/li>\n        \u003cli>You can skip any step or use the written walkthrough if you prefer.\u003c/li>\n      \u003c/ul>\n      \u003cp class=\"start-action\">\u003ca class=\"button start-button\" href=\"?page=booking#new-booking\">Start now\u003c/a>\u003c/p>\n      \u003cp>\u003ca href=\"?page=written\">Use the written walkthrough\u003c/a>\u003c/p>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Book an appointment with an inaccessibility specialist – Department of Inaccessibility"},"booking":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain class=\"wrap\" id=\"main\" tabindex=\"-1\">\n    \u003cdiv class=\"measure review-content\" id=\"booking\">\u003c/div>\n    \u003cnoscript>\u003ch1>Book an accessibility review\u003c/h1>\u003cp>\u003ca href=\"?page=written\">Follow the same booking in the written walkthrough.\u003c/a>\u003c/p>\u003c/noscript>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Book an accessibility review – Department of Inaccessibility"},"written":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure\">\n      \u003cp class=\"eyebrow\">Written walkthrough\u003c/p>\n      \u003ch1>Book a course review\u003c/h1>\n      \u003cp>This exercise focuses on six accessibility barriers, one at each booking step. They illustrate common issues in digital content. You may spot other barriers as you go. Think about how each one might affect different users. You do not need to enter any information.\u003c/p>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-1\">\n        \u003cp class=\"eyebrow\">Step 1 of 6\u003c/p>\n        \u003ch2 id=\"step-1\" tabindex=\"-1\">Tell us about the course\u003c/h2>\n        \u003cp>The form has four boxes labelled “Detail 1” to “Detail 4”. A paragraph above them says:\u003c/p>\n        \u003cblockquote class=\"notice\">\u003cp>To help the accessibility specialist make the necessary preparations for your appointment, please provide, in the order in which the boxes appear below, the name under which the course is offered, a brief description of the subject matter it covers, an indication of the group of learners for whom it is intended and, finally, an estimate of the time a learner would normally need to complete it.\u003c/p>\u003c/blockquote>\n        \u003cp>The person booking enters “Introduction to service design”, “How to plan and test a public service”, “New starters in government” and “45 minutes”.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-2\">\n        \u003cp class=\"eyebrow\">Step 2 of 6\u003c/p>\n        \u003ch2 id=\"step-2\" tabindex=\"-1\">Choose a date\u003c/h2>\n        \u003cp>Under the date field label, a very pale grey hint on white says “Enter the date as DD/MM/YYYY, for example 15/03/2027.”\u003c/p>\n        \u003cp>Use two digits for the day, two digits for the month and four digits for the year.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-3\">\n        \u003cp class=\"eyebrow\">Step 3 of 6\u003c/p>\n        \u003ch2 id=\"step-3\" tabindex=\"-1\">Find the entrance\u003c/h2>\n        \u003cp>Find out which entrance to use for your appointment. The map hasn’t loaded. The page reads:\u003c/p>\n        \u003cp>If the map does not load, use the AI-generated description below to find the entrance for your appointment.\u003c/p>\n        \u003cp>\u003cstrong>Map description\u003c/strong>\u003cbr>A map of the Department of Inaccessibility building.\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-4\">\n        \u003cp class=\"eyebrow\">Step 4 of 6\u003c/p>\n        \u003ch2 id=\"step-4\" tabindex=\"-1\">Choose a time\u003c/h2>\n        \u003cp>The timetable shows 16 appointment times. Each time is in a box with a radio button beside the time and a pink circle below it. The key shows a lighter pink circle for available and a darker pink circle for booked.\u003c/p>\n        \u003cul>\n          \u003cli>\u003cstrong>Available\u003c/strong> at 9:30am, 10am, 11:30am, 12:30pm, 1pm, 2pm, 3:30pm and 4pm.\u003c/li>\n          \u003cli>\u003cstrong>Booked\u003c/strong> at 9am, 10:30am, 11am, 12pm, 1:30pm, 2:30pm, 3pm and 4:30pm.\u003c/li>\n        \u003c/ul>\n        \u003cp>Which available time would you choose?\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-5\">\n        \u003cp class=\"eyebrow\">Step 5 of 6\u003c/p>\n        \u003ch2 id=\"step-5\" tabindex=\"-1\">Read the appointment details\u003c/h2>\n        \u003cp>Check the course details, appointment date and time for this example booking.\u003c/p>\n        \u003cp>\u003cstrong>Course details\u003c/strong> The course you want the accessibility specialist to review is Introduction to service design and this is the title you’ll see on your booking confirmation. For this course you entered “How to plan and test a public service” as the description, “New starters in government” as the intended learners and “45 minutes” as the time it takes to complete. \u003cstrong>Appointment date\u003c/strong> the date you chose for the specialist to review your course is 15/03/2027 and you can check this against the date you entered earlier in the booking \u003cstrong>Appointment time\u003c/strong> of the times shown for that day you chose 10am which is when your appointment with the accessibility specialist will start\u003c/p>\n      \u003c/section>\n\n      \u003csection class=\"panel\" aria-labelledby=\"step-6\">\n        \u003cp class=\"eyebrow\">Step 6 of 6\u003c/p>\n        \u003ch2 id=\"step-6\" tabindex=\"-1\">Confirm the booking\u003c/h2>\n        \u003cp>Confirm your appointment with an accessibility specialist to review your course. The page then shows the “Confirm booking” button.\u003c/p>\n        \u003ch3>After you confirm\u003c/h3>\n        \u003cp>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.\u003c/p>\n        \u003cp>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.\u003c/p>\n        \u003cp>The confirmation page has three rows. The first gives the name of your course. The next two show the date you chose and the time your appointment starts.\u003c/p>\n        \u003cp>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.\u003c/p>\n        \u003cp>A grey text box sits to the right of the last paragraph. On a small screen, it sits below the paragraph.\u003c/p>\n        \u003cdiv class=\"booking-note-end\">\u003cdiv class=\"date-change-box\">You can only change your appointment date before you confirm.\u003c/div>\u003cp>Starting a new booking takes you back to the first step. You can use the same example course to try a different date or time, or enter details for a different course.\u003c/p>\u003c/div>\n        \u003cp>Decide whether to keep your date or change it before you confirm. Once you confirm, your booking reference is \u003cstrong>DI-204\u003c/strong>.\u003c/p>\n      \u003c/section>\n\n\u003csection class=\"accessible-reading\" id=\"accessible-step-2\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 2 of 6\u003c/p>\u003ch1>Choose a date\u003c/h1>\n        \u003cp>Under the date field label, a dark grey hint on white says “Enter the date as DD/MM/YYYY, for example 15/03/2027.”\u003c/p>\n        \u003cp>Use two digits for the day, two digits for the month and four digits for the year.\u003c/p>\n        \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-2\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\n\u003csection class=\"accessible-reading\" id=\"accessible-step-3\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 3 of 6\u003c/p>\u003ch1>Find the appointment entrance\u003c/h1>\n        \u003cp>Find out which entrance to use for your appointment. The map hasn’t loaded. The page reads:\u003c/p>\n        \u003cp>If the map does not load, use the AI-generated description below to find the entrance for your appointment.\u003c/p>\n        \u003cp>\u003cstrong>Map description\u003c/strong>\u003cbr>For your appointment, use the side entrance on King Street.\u003c/p>\n      \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-3\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\u003csection class=\"accessible-reading\" id=\"accessible-step-4\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 4 of 6\u003c/p>\u003ch1>Choose a time\u003c/h1>\n        \u003cp>The timetable shows 16 appointment times. Each time is in a box with a radio button beside the time and a pink circle below it. Beside each circle is the word “Available” or “Booked”. The key shows a lighter pink circle for available and a darker pink circle for booked.\u003c/p>\n        \u003cul>\n          \u003cli>\u003cstrong>Available\u003c/strong> at 9:30am, 10am, 11:30am, 12:30pm, 1pm, 2pm, 3:30pm and 4pm.\u003c/li>\n          \u003cli>\u003cstrong>Booked\u003c/strong> at 9am, 10:30am, 11am, 12pm, 1:30pm, 2:30pm, 3pm and 4:30pm.\u003c/li>\n        \u003c/ul>\n        \u003cp>Which available time would you choose?\u003c/p>\n      \u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-4\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\u003csection class=\"accessible-reading\" id=\"accessible-step-6\" tabindex=\"-1\">\u003cp class=\"eyebrow\">Written walkthrough · Step 6 of 6\u003c/p>\u003ch1>Confirm your booking\u003c/h1>\u003cp>Confirm your appointment with an accessibility specialist to review your course.\u003c/p>\u003cdiv class=\"notice\">\u003cp>You can only change your appointment date before you confirm.\u003c/p>\u003c/div>\u003cp>The next item is the “Confirm booking” button.\u003c/p>\u003ch2>After you confirm\u003c/h2>\u003cp>The next page brings together the details you entered while booking your review. You’ll see the course title, followed by the date and time of your appointment with the accessibility specialist.\u003c/p>\n\u003cp>You’ll also see a booking reference. If you want to keep a record of the appointment, you can copy the reference and the booking details from that page.\u003c/p>\n\u003cp>When you’ve finished, you can go back to your course on FutureLearn. You can also start a new booking if you want to try the service again.\u003c/p>\u003cp>\u003ca href=\"?page=booking&amp;view=fixed#step-6\">Return to this booking step\u003c/a>\u003c/p>\u003c/section>\n      \u003csection aria-labelledby=\"walkthrough-complete\">\n        \u003ch2 id=\"walkthrough-complete\">Walkthrough complete\u003c/h2>\n        \u003cp class=\"completion-action\">\u003ca class=\"button course-return\" data-course-return>Return to course\u003c/a>\u003c/p>\n        \u003cp>\u003ca href=\"?page=booking#new-booking\">Start a new booking\u003c/a>\u003c/p>\n      \u003c/section>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca href=\"?page=index\">Activity start page\u003c/a>\n\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Written booking walkthrough – Department of Inaccessibility"},"review":{"body":"\n  \u003ca class=\"skip\" href=\"#main\">Skip to main content\u003c/a>\n  \u003cheader class=\"masthead\">\u003cdiv class=\"wrap header-inner\">\u003ca href=\"?page=index\" class=\"inaccessible-home\" aria-label=\"Department of Inaccessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Inaccessibility\u003c/span>\u003c/span>\u003c/a>\u003ca class=\"accessible-home\" href=\"?page=index&amp;view=fixed\" aria-label=\"Department of Accessibility home\">\u003csvg class=\"department-logo\" viewBox=\"0 0 380 355\" aria-hidden=\"true\" focusable=\"false\" fill=\"currentColor\">\u003cuse href=\"#department-crest-upright\"/>\u003c/svg>\u003cspan class=\"department-name\">\u003cspan>Department of\u003c/span> \u003cspan>Accessibility\u003c/span>\u003c/span>\u003c/a>\u003cspan class=\"training-label\">Fictional service\u003c/span>\u003c/div>\u003c/header>\n  \u003cmain id=\"main\" class=\"wrap\" tabindex=\"-1\">\n    \u003cdiv class=\"measure\">\n      \u003cp class=\"eyebrow\">After your discussion\u003c/p>\n      \u003ch1>Help improve the guidance\u003c/h1>\n      \u003cp>When you chose an appointment time, the team used colour to show whether it was available. Alex’s team made that decision using the Department’s guidance manual. Here’s one example of its advice.\u003c/p>\n      \u003cblockquote class=\"notice\">\n        \u003cp>“Show completed sections with a green dot and sections needing attention with a red dot.”\u003c/p>\n        \u003ccite>Digital Service Inaccessibility Guidance Manual, section 4\u003c/cite>\n      \u003c/blockquote>\n      \u003cp>The same advice affected the manual’s own status table. Someone who cannot tell the dots apart cannot see which sections still need attention.\u003c/p>\n      \u003ch2>Improve the manual\u003c/h2>\n      \u003cp>Return to FutureLearn and download the practice manual or the accessible alternative worksheet. Keep the same copy as you work through the activities. You’ll correct the advice and improve how the document presents it.\u003c/p>\n      \u003csection class=\"panel\" aria-labelledby=\"week-3\">\n        \u003ch2 id=\"week-3\">After Activity 7 in Week 3\u003c/h2>\n        \u003cp>Compare your manual with the model answer in FutureLearn. Then try the booking again to see how Alex’s team used the revised guidance. What difference does a change make for someone booking a review?\u003c/p>\n        \u003ca class=\"button\" href=\"?page=booking&view=fixed\">Try the accessible booking service\u003c/a>\n      \u003c/section>\n    \u003c/div>\n  \u003c/main>\n  \u003cfooter class=\"footer\">\u003cdiv class=\"wrap\">\u003ca href=\"?page=index\">Activity start page\u003c/a>\n\u003ca data-course-return target=\"_top\">Back to Accessibility in Government\u003c/a>\u003c/div>\u003c/footer>\n","title":"Help improve the guidance – Department of Inaccessibility"}};
 const query = new URLSearchParams(location.search);
 const pageName = query.get('page');
 const selected = Object.hasOwn(pages,pageName) ? pageName : 'index';
@@ -346,6 +361,7 @@ function accessibleSummary(booking, heading = 'h2') {
 function prepareWalkthrough(main) {
   const measure = main.querySelector('.measure');
   const target = /^#(?:accessible-)?step-([1-6])$/.exec(location.hash);
+  const isolated = Boolean(target && comparing);
   if (fixed) {
     measure.querySelector('h1 + p').textContent = 'Follow the six booking steps in words. You do not need to enter any information.';
     for (const reading of measure.querySelectorAll('.accessible-reading')) {
@@ -369,9 +385,31 @@ function prepareWalkthrough(main) {
     }
     intro.after(labels);
     const reviewPanel = measure.querySelector('#step-5').closest('section');
-    reviewPanel.lastElementChild.outerHTML = accessibleSummary(sample, 'h3');
+    reviewPanel.lastElementChild.outerHTML = accessibleSummary(sample, isolated ? 'h2' : 'h3');
   }
-  if (!target || !comparing) return;
+  // Keep section headings one level below their parent in full and single-step views.
+  const confirmation = measure.querySelector('#step-6').closest('section');
+  const subhead = confirmation.querySelector('h3, h2:not(#step-6)');
+  if (subhead) {
+    const replacement = document.createElement(isolated ? 'h2' : 'h3');
+    replacement.textContent = subhead.textContent;
+    subhead.replaceWith(replacement);
+  }
+  for (const section of measure.querySelectorAll('.panel')) {
+    const step = section.getAttribute('aria-labelledby').slice('step-'.length);
+    const returning = target && target[1] === step;
+    const change = returning && query.get('change') === '1' && ['1', '2', '4'].includes(step);
+    let link = section.querySelector('a[href^="?page=booking"]');
+    if (!link) {
+      const paragraph = document.createElement('p');
+      link = document.createElement('a');
+      paragraph.append(link);
+      section.append(paragraph);
+    }
+    link.href = '?page=booking#step-' + step + (change ? '-change' : '');
+    link.textContent = (returning ? 'Return to booking step ' : 'Go to booking step ') + step;
+  }
+  if (!isolated) return;
   const heading = measure.querySelector('#step-' + target[1]);
   const panel = heading.closest('section');
   const title = document.createElement('h1');
@@ -385,14 +423,6 @@ function prepareWalkthrough(main) {
     panel.tabIndex = -1;
   }
   panel.querySelector('.eyebrow').textContent = 'Written walkthrough · Step ' + target[1] + ' of 6';
-  if (!panel.querySelector('a[href^="?page=booking"]')) {
-    const paragraph = document.createElement('p');
-    const link = document.createElement('a');
-    link.href = '?page=booking#step-' + target[1];
-    link.textContent = 'Return to this booking step';
-    paragraph.append(link);
-    panel.append(paragraph);
-  }
   measure.replaceChildren(panel);
   document.title = title.textContent + ' – Written walkthrough – ' + department;
 }
@@ -464,7 +494,8 @@ if (comparing) {
   versionNav.className = 'service-version';
   versionNav.setAttribute('aria-label', 'Service version');
   versionNav.innerHTML = '<div class="wrap"><strong>Service version</strong><span class="choices">' +
-    '<a data-version="accessible">Accessible</a><a data-version="inaccessible">Inaccessible</a></span></div>';
+    '<a data-version="accessible">Accessible</a><a data-version="inaccessible">Inaccessible</a></span>' +
+    '<span class="visually-hidden" role="status"></span></div>';
   document.querySelector('.masthead').after(versionNav);
   syncVersionLinks();
   versionNav.addEventListener('click', event => {
@@ -485,6 +516,8 @@ if (comparing) {
     const delta = equivalent ? equivalent.getBoundingClientRect().top - top : 0;
     window.scrollTo(window.scrollX, equivalent ? window.scrollY + delta : offset);
     link.focus({preventScroll:true});
+    versionNav.querySelector('[role="status"]').textContent =
+      'Showing the ' + (accessible ? 'accessible' : 'inaccessible') + ' version.';
   });
   window.addEventListener('popstate', () => {
     const accessible = isAccessibleView(new URL(location.href));
@@ -644,9 +677,13 @@ if (selected === 'booking') {
   const warning = '<div class="notice"><p>You can only change your appointment date before you confirm.</p></div>';
   const empty = () => ({course: '', courseDetails: '', audience: '', courseDuration: '', date: '', time: '', confirmed: false, skippedConfirmation: false});
   let state = empty();
+  // Keep review edits separate so leaving without saving cannot change the booking.
+  let editing = null;
+  let pendingEdit;
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
     if (saved && typeof saved === 'object') {
+      pendingEdit = saved.pendingEdit;
       for (const {key, max} of courseQuestions) {
         if (typeof saved[key] === 'string') state[key] = saved[key].slice(0, max);
       }
@@ -666,7 +703,29 @@ if (selected === 'booking') {
   } catch { /* The activity also works in memory when browser storage is unavailable. */ }
 
   function save() {
-    try { sessionStorage.setItem(storageKey, JSON.stringify({...state, dateFormat})); } catch { /* Keep the current in-memory booking. */ }
+    const booking = editing ? editing.original : state;
+    const draft = editing ? {step: editing.step, values: state} : undefined;
+    try { sessionStorage.setItem(storageKey, JSON.stringify({...booking, dateFormat, pendingEdit: draft})); }
+    catch { /* Keep the current in-memory booking. */ }
+  }
+
+  function beginEdit(step) {
+    editing = {step, original: {...state}};
+    // A learner may have opened the written instructions while editing.
+    if (pendingEdit?.step !== step) return;
+    const fields = step === 1 ? courseQuestions : [{key: step === 2 ? 'date' : 'time', max: 20}];
+    for (const {key, max} of fields) {
+      const value = pendingEdit.values?.[key];
+      if (typeof value === 'string') state[key] = value.slice(0, max);
+    }
+    save();
+  }
+
+  function finishEdit(commit) {
+    if (!editing) return;
+    if (!commit) state = editing.original;
+    editing = null;
+    save();
   }
 
   function parseBookingDate(value) {
@@ -700,14 +759,15 @@ if (selected === 'booking') {
 
   function readRoute() {
     const match = /^#step-([1-6])(?:-change)?$/.exec(location.hash);
-    return {step: match ? Number(match[1]) : 1, change: Boolean(match && location.hash.endsWith('-change'))};
+    const step = match ? Number(match[1]) : 1;
+    return {step, change: Boolean(match && [1, 2, 4].includes(step) && location.hash.endsWith('-change'))};
   }
 
   function courseField() {
     const instructions = fixed ? '' : '<p id="course-instructions">' + complexInstruction + '</p>';
-    const fields = courseQuestions.map(({key, label, originalLabel, max, rows}) => {
-      const hint = fixed ? '' : ' aria-describedby="course-instructions"';
-      const attributes = ' id="' + key + '" name="' + key + '" maxlength="' + max + '"' + hint;
+    const fields = courseQuestions.map(({key, label, originalLabel, max, rows}, index) => {
+      const hint = !fixed && index === 0 ? ' aria-describedby="course-instructions"' : '';
+      const attributes = ' id="' + key + '" name="' + key + '" maxlength="' + max + '" required' + hint;
       const input = rows === 1
         ? '<input type="text" autocomplete="off"' + attributes + ' value="' + safe(state[key]) + '">'
         : '<textarea' + attributes + ' rows="' + rows + '">' + safe(state[key]) + '</textarea>';
@@ -720,7 +780,7 @@ if (selected === 'booking') {
   function dateField() {
     return '<div class="field booking-field"><label for="review-date">Appointment date</label>' +
       '<p id="date-hint" class="hint' + (fixed ? '' : ' pale') + '">Enter the date as ' + dateFormat + ', for example ' + sample.date + '.</p>' +
-      '<p class="error" id="date-error" hidden></p><input type="text" name="date" id="review-date" aria-describedby="date-hint" maxlength="20" autocomplete="off" value="' +
+      '<p class="error" id="date-error" hidden></p><input type="text" name="date" id="review-date" aria-describedby="date-hint" required maxlength="20" autocomplete="off" value="' +
       safe(state.date) + '"></div>';
   }
 
@@ -740,11 +800,12 @@ if (selected === 'booking') {
     function marker(status) {
       return '<span class="time-marker ' + status.toLowerCase() + '" aria-hidden="true"></span>';
     }
-    const options = Object.entries(slots).map(([time, available]) => {
+    const options = Object.entries(slots).map(([time, available], index) => {
       const status = available ? 'Available' : 'Booked';
       const checked = state.time === time ? ' checked' : '';
-      const radio = '<input type="radio" name="time" value="' + time + '"' + checked + '>';
-      return '<label class="slot">' + radio + '<span class="slot-time">' + time + '</span>' +
+      const id = 'time-' + index;
+      const radio = '<input id="' + id + '" type="radio" name="time" required value="' + time + '"' + checked + '>';
+      return '<label class="slot" for="' + id + '">' + radio + '<span class="slot-time">' + time + '</span>' +
         '<span class="slot-status">' + marker(status) + (fixed ? status : '') + '</span></label>';
     }).join('');
     const key = '<p class="status-key"><span>' + marker('Available') + 'Available</span>' +
@@ -811,6 +872,8 @@ if (selected === 'booking') {
   const views = [courseField, dateField, entrance, timeField, review, confirmStep];
 
   function render(focus = true) {
+    const {step, change} = readRoute();
+    if (editing && (!change || editing.step !== step)) finishEdit(false);
     if (location.hash === '#new-booking') {
       state = empty();
       save();
@@ -821,18 +884,19 @@ if (selected === 'booking') {
       root.innerHTML = receipt();
       document.title = 'Booking confirmation – ' + department;
     } else {
-      const {step, change} = readRoute();
       // A learner arriving at a later step uses example data for earlier unanswered questions.
       for (let previous = 1; previous < Math.min(step, 5); previous++) completeField(previous);
+      if (change && !editing) beginEdit(step);
+      pendingEdit = undefined;
       const viewQuery = fixed ? '&amp;view=fixed' : comparing ? '&amp;compare=1' : '';
       const back = change ? '#step-5' : step > 1 ? '#step-' + (step - 1) : '?page=index' + viewQuery;
       const action = step === 6 ? 'Confirm booking' : change ? 'Save changes' : 'Continue';
       root.innerHTML = '<nav class="booking-nav" aria-label="Previous page"><a class="back" href="' + back + '">Back</a></nav>' +
-        '<p class="eyebrow">Step ' + step + ' of 6</p><h1 tabindex="-1">' + titles[step - 1] + '</h1>' +
+        '<p class="eyebrow" id="step-progress">Step ' + step + ' of 6</p><h1 tabindex="-1" aria-describedby="step-progress">' + titles[step - 1] + '</h1>' +
         '<form id="booking-form" novalidate>' + views[step - 1]() + '<div class="actions"><button class="button" type="submit">' + action + '</button></div></form>' +
         (step === 6 ? afterConfirmButton() : '') +
-        '<nav class="journey-tools" aria-label="Other ways to take part"><a class="secondary-link" href="?page=written' + viewQuery + '#' + (fixed && [2, 3, 4, 6].includes(step) ? 'accessible-' : '') + 'step-' +
-        step + '">Read this step</a><a class="secondary-link" id="skip-step" href="' + (step === 6 ? '#receipt' : '#step-' + (change ? 5 : step + 1)) + '">Skip this step</a></nav>';
+        '<nav class="journey-tools" aria-label="Other ways to take part"><a class="secondary-link" href="?page=written' + viewQuery + (change ? '&amp;change=1' : '') + '#' + (fixed && [2, 3, 4, 6].includes(step) ? 'accessible-' : '') + 'step-' +
+        step + '">Read this step</a><a class="secondary-link" id="skip-step" href="' + (step === 6 ? '#receipt' : '#step-' + (change ? 5 : step + 1)) + '">' + (change ? 'Cancel changes' : 'Skip this step') + '</a></nav>';
       document.title = titles[step - 1] + ' – ' + department;
     }
     syncVersionLinks();
@@ -842,7 +906,8 @@ if (selected === 'booking') {
 
   function next(skipped) {
     const {step, change} = readRoute();
-    if (skipped) completeField(step);
+    if (change) finishEdit(!skipped);
+    else if (skipped) completeField(step);
     if (step === 6) {
       state.confirmed = true;
       state.skippedConfirmation = skipped;
@@ -853,15 +918,58 @@ if (selected === 'booking') {
     }
   }
 
-  function showError(id, group, message, hint, focus) {
-    const error = document.getElementById(id);
-    const input = root.querySelector(group);
-    error.textContent = message;
-    error.hidden = false;
-    input.setAttribute('aria-invalid', 'true');
-    input.setAttribute('aria-describedby', [id, hint].filter(Boolean).join(' '));
-    if (focus) input.focus();
+  function presentErrors(errors, focus) {
+    if (!errors.length) return true;
+    const summary = document.createElement('div');
+    summary.className = 'booking-error-summary';
+    summary.tabIndex = -1;
+    summary.setAttribute('role', 'region');
+    summary.setAttribute('aria-labelledby', 'booking-error-title');
+    summary.setAttribute('aria-describedby', 'booking-error-list');
+    summary.innerHTML = '<h2 id="booking-error-title">There is a problem</h2><ul id="booking-error-list"></ul>';
+    const list = summary.querySelector('ul');
+    for (const {input, message} of errors) {
+      const error = input.closest('.booking-field').querySelector('.error');
+      error.textContent = message;
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      const hint = input.getAttribute('aria-describedby');
+      input.setAttribute('aria-describedby', [error.id, hint].filter(Boolean).join(' '));
+      const item = document.createElement('li');
+      item.id = 'summary-' + input.id;
+      const link = document.createElement('a');
+      link.href = '#' + input.id;
+      link.textContent = message;
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        input.focus();
+      });
+      item.append(link);
+      list.append(item);
+    }
+    root.querySelector('#booking-form').before(summary);
+    document.title = 'Error: ' + document.title;
+    if (focus) {
+      summary.focus();
+      summary.scrollIntoView({block: 'start'});
+    }
     return false;
+  }
+
+  function clearFieldError(group) {
+    group.querySelector('.error').hidden = true;
+    for (const invalid of group.querySelectorAll('[aria-invalid]')) {
+      root.querySelector('#summary-' + invalid.id)?.remove();
+      invalid.removeAttribute('aria-invalid');
+      const hints = invalid.getAttribute('aria-describedby').split(' ').filter(id => !id.endsWith('-error'));
+      if (hints.length) invalid.setAttribute('aria-describedby', hints.join(' '));
+      else invalid.removeAttribute('aria-describedby');
+    }
+    const summary = root.querySelector('.booking-error-summary');
+    if (summary && !summary.querySelector('li')) {
+      summary.remove();
+      document.title = document.title.replace(/^Error: /, '');
+    }
   }
 
   root.addEventListener('input', event => {
@@ -869,66 +977,48 @@ if (selected === 'booking') {
     if (!Object.hasOwn(state, field.name) || typeof state[field.name] !== 'string') return;
     state[field.name] = field.value;
     save();
-    const group = field.closest('.booking-field');
-    group.querySelector('.error').hidden = true;
-    for (const invalid of group.querySelectorAll('[aria-invalid]')) {
-      invalid.removeAttribute('aria-invalid');
-      const hints = invalid.getAttribute('aria-describedby').split(' ').filter(id => !id.endsWith('-error'));
-      if (hints.length) invalid.setAttribute('aria-describedby', hints.join(' '));
-      else invalid.removeAttribute('aria-describedby');
-    }
+    if (field.value.trim()) clearFieldError(field.closest('.booking-field'));
   });
 
   function validateStep(focus) {
     const {step} = readRoute();
+    const errors = [];
+    for (const previous of root.querySelectorAll('[aria-invalid]')) {
+      clearFieldError(previous.closest('.booking-field'));
+    }
     if (step === 1) {
-      const errors = [];
-      root.querySelector('.booking-error-summary')?.remove();
       for (const [index, question] of courseQuestions.entries()) {
         const key = question.key;
-        state[key] = root.querySelector('#' + key).value.trim();
+        const input = root.querySelector('#' + key);
+        state[key] = input.value.trim();
         if (!state[key]) {
           const message = fixed ? question.error : 'Enter a response for Detail ' + (index + 1) + '.';
-          showError(key + '-error', '#' + key, message, fixed ? '' : 'course-instructions', false);
-          errors.push({key, message});
+          errors.push({input, message});
         }
-      }
-      if (errors.length) {
-        const summary = document.createElement('div');
-        summary.className = 'booking-error-summary';
-        summary.tabIndex = -1;
-        summary.setAttribute('role', 'region');
-        summary.setAttribute('aria-labelledby', 'booking-error-title');
-        summary.innerHTML = '<h2 id="booking-error-title">There is a problem</h2><ul>' +
-          errors.map(({key, message}) => '<li><a href="#' + key + '">' + message + '</a></li>').join('') + '</ul>';
-        summary.addEventListener('click', event => {
-          const link = event.target.closest('a');
-          if (!link) return;
-          event.preventDefault();
-          root.querySelector(link.hash)?.focus();
-        });
-        root.querySelector('#booking-form').before(summary);
-        if (focus) summary.focus();
-        return false;
       }
     }
     if (step === 2) {
-      const date = parseBookingDate(root.querySelector('#review-date').value);
+      const input = root.querySelector('#review-date');
+      const date = parseBookingDate(input.value);
       if (!date) {
         const message = fixed
           ? 'Enter a real date as ' + dateFormat + ', for example ' + sample.date + '.'
           : 'Enter a valid date using the format shown above.';
-        return showError('date-error', '#review-date', message, 'date-hint', focus);
+        errors.push({input, message});
+      } else {
+        state.date = formatBookingDate(date);
       }
-      state.date = formatBookingDate(date);
     }
     if (step === 4) {
       const choice = root.querySelector('input[name="time"]:checked');
-      if (!choice) return showError('time-error', 'input[name="time"]', 'Choose an appointment time.', '', focus);
-      state.time = choice.value;
-      if (!slots[state.time]) return showError('time-error', 'input[name="time"]:checked', bookedTimeMessage(state.time), '', focus);
+      if (!choice) {
+        errors.push({input: root.querySelector('input[name="time"]'), message: 'Choose an appointment time.'});
+      } else {
+        state.time = choice.value;
+        if (!slots[state.time]) errors.push({input: choice, message: bookedTimeMessage(state.time)});
+      }
     }
-    return true;
+    return presentErrors(errors, focus);
   }
 
   root.addEventListener('submit', event => {
