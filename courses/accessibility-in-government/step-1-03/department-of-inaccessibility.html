@@ -725,9 +725,6 @@ if (selected === 'booking') {
   }
 
   function timeField() {
-    const readableDate = new Intl.DateTimeFormat('en-GB', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
-    }).format(parseBookingDate(state.date));
     function marker(status) {
       return '<span class="time-marker ' + status.toLowerCase() + '" aria-hidden="true"></span>';
     }
@@ -740,7 +737,7 @@ if (selected === 'booking') {
     }).join('');
     const key = '<p class="status-key"><span>' + marker('Available') + 'Available</span>' +
       '<span>' + marker('Booked') + 'Booked</span></p>';
-    return '<fieldset class="field booking-field"><legend>' + readableDate + '</legend>' + key +
+    return '<fieldset class="field booking-field"><legend>' + safe(state.date) + '</legend>' + key +
       '<p class="error" id="time-error" hidden></p><div class="booking-timelist">' + options + '</div></fieldset>';
   }
 
