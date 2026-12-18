@@ -1,17 +1,15 @@
 # Accessibility in Government video transcripts
 
-[Open the course transcript list](https://gds-dtx.github.io/digital-learning-team-elearning-resources/courses/accessibility-in-government/transcripts/)
+[Read or download course transcripts](https://gds-dtx.github.io/digital-learning-team-elearning-resources/courses/accessibility-in-government/transcripts/)
 
-## Updating a transcript
+## Make a correction
 
-- Edit the existing HTML file in this folder. Keep the filename and path unchanged so course links still work.
-- Use the GitHub Pages URL in FutureLearn. Both download links point to the same HTML file that learners read online. Previously downloaded copies stay as saved.
-- Keep the dialogue in reading order, with one list item per cue. Update the visible timestamp, the text read by screen readers and the machine-readable duration together.
-- Check the speakers, timings and duration against the final audio. Include relevant non-speech sounds and visual information where needed.
-- After publishing, check the live page, the timestamp checkbox and the downloaded file offline.
+Edit the transcript HTML file in this folder. Keep the path and filename unchanged to preserve course links. Use a single paragraph for each cue, and keep speaker labels in the text.
 
-## Adding a video
+Change the visible time, spoken time and machine-readable duration together. Check timings and dialogue against the final recording, including relevant sounds and visual information. Test the download and the reading order after publishing.
 
-Copy a transcript to a new file with a short descriptive filename in lower case, using hyphens. Avoid course dates, step numbers and version suffixes. Change both titles, the duration, the download link and the dialogue. Keep the styles in the HTML so a download works on its own.
+## Add a video
 
-Add an article to `index.html` with unique IDs, using the new filename for both links. Add the GitHub Pages URL to the course.
+Copy a transcript to a short, descriptive HTML filename in lower case with hyphens. Avoid dates, step numbers and version suffixes. Change both titles, the duration and the dialogue. Keep the file self-contained for offline use.
+
+Add the video to `index.html`. Use the same filename for reading and downloading. Make link text unique when listing multiple videos.

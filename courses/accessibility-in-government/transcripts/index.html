@@ -6,32 +6,27 @@
   <meta name="robots" content="noindex">
   <title>Video transcripts – Accessibility in Government</title>
   <style>
-    body { margin: 0; color: #17232d; background: #fff; font: 1.1875rem/1.55 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
-    header { background: #1d70b8; color: white; padding-block: 1.75rem; }
-    .wrap { width: min(52rem, 100% - 2.5rem); margin-inline: auto; }
-    h1 { font-size: clamp(1.75rem, 5vw, 2.625rem); line-height: 1.15; margin: .45rem 0 0; }
-    p { margin: 0; }
-    article { padding-block: 1.75rem; border-bottom: 1px solid #adb7be; }
-    h2 { margin: 0 0 .5rem; font-size: 1.375rem; line-height: 1.4; }
-    a { color: #005a99; text-underline-offset: .18em; }
-    a[download] { display: inline-block; padding-block: .5rem; }
-    a:hover { text-decoration-thickness: .17em; }
-    a:focus { color: #0b0c0c; background: #ffdd00; outline: 3px solid #0b0c0c; outline-offset: 2px; }
-    @media print { header { color: black; background: white; } a[download] { display: none; } }
+    body {
+      max-width: 65ch;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 1.125rem/1.6 Arial, sans-serif;
+      color: #111;
+      background: #fff;
+      overflow-wrap: anywhere;
+    }
+    h1 { font-size: 1.6em; line-height: 1.25; }
+    p { margin: 1em 0; break-inside: avoid; }
+    a { color: #004f90; text-underline-offset: .15em; }
+    a:focus { color: #111; background: #ffdd00; outline: 3px solid #111; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <p>Accessibility in Government</p>
-      <h1>Video transcripts</h1>
-    </div>
-  </header>
-  <main class="wrap">
-    <article aria-labelledby="department-title">
-      <h2 id="department-title"><a href="department-of-inaccessibility-needs-your-help.html">The Department of Inaccessibility needs your help!</a></h2>
-      <a href="department-of-inaccessibility-needs-your-help.html" download aria-labelledby="department-download department-title" id="department-download">Download transcript (HTML)</a>
-    </article>
+  <main>
+    <h1>Accessibility in Government video transcripts</h1>
+    <h2>The Department of Inaccessibility needs your help!</h2>
+    <p><a href="department-of-inaccessibility-needs-your-help.html" download="department-of-inaccessibility-needs-your-help.html">Download transcript (HTML)</a></p>
+    <p><a href="department-of-inaccessibility-needs-your-help.html">Read transcript online</a></p>
   </main>
 </body>
 </html>

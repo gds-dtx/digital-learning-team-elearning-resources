@@ -4,184 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>The Department of Inaccessibility needs your help! – Video transcript – Accessibility in Government</title>
+  <title>The Department of Inaccessibility needs your help! – Video transcript</title>
   <style>
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
+      max-width: 65ch;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 1.125rem/1.6 Arial, sans-serif;
+      color: #111;
       background: #fff;
-      color: #17232d;
-      font: 1.1875rem/1.55 Arial, Helvetica, sans-serif;
       overflow-wrap: anywhere;
     }
-    .wrap { width: min(52rem, 100% - 2.5rem); margin-inline: auto; }
-    header { background: #ca357c; color: #fff; padding-block: 1.8rem 2rem; }
-    .meta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; align-items: center; }
-    .meta p { margin: 0; font-size: 1.0625rem; }
-    .meta p:first-child { font-weight: bold; }
-    .meta p:last-child { display: flex; align-items: center; gap: .4rem; }
-    svg { flex: none; width: 1.1em; height: 1.1em; }
-    h1 { margin: .7rem 0 0; font-size: clamp(1.625rem, 4.7vw, 2.625rem); line-height: 1.14; }
-    main { padding-bottom: 3rem; }
-    .tools {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: .25rem 1.5rem;
-      padding-block: 1rem;
-      font-size: 1.0625rem;
-      border-bottom: 2px solid #46525b;
-    }
-    .tools a, label { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
-    a { color: #005a99; font-weight: bold; text-underline-offset: .2em; }
-    a:hover { text-decoration-thickness: .17em; }
-    a:focus, input:focus { outline: 3px solid #0b0c0c; outline-offset: 2px; box-shadow: 0 0 0 8px #ffdd00; }
-    a:focus { color: #0b0c0c; background: #ffdd00; }
-    input { margin: 0; width: 1.35rem; height: 1.35rem; flex: none; accent-color: #1d70b8; }
-    label, input { cursor: pointer; }
-    ol { list-style: none; padding: 0; margin: 0; }
-    li {
-      display: grid;
-      grid-template-columns: 4.5em 7.5em minmax(0, 1fr);
-      column-gap: .9em;
-      align-items: baseline;
-      padding-block: .85rem;
-      border-bottom: 1px solid #cdd5d9;
-      break-inside: avoid;
-    }
-    li time { color: #495964; font-variant-numeric: tabular-nums; }
-    .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .toggle { display: none; }
-    @supports selector(:has(*)) {
-      .toggle { display: inline-flex; }
-      main:has(#timestamps:not(:checked)) li time { display: none; }
-      main:has(#timestamps:not(:checked)) li { grid-template-columns: 7.5em minmax(0, 1fr); }
-    }
-    @media screen and (max-width: 43rem) {
-      header { padding-block: 1.25rem 1.5rem; }
-      .tools { padding-block: .7rem; }
-      li { display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
-      li > span { flex: 1 0 100%; min-width: 0; }
-    }
-    @media (forced-colors: active) {
-      header { border-bottom: 2px solid CanvasText; }
-      a:focus, input:focus { outline-color: Highlight; }
+    h1 { font-size: 1.6em; line-height: 1.25; }
+    p { margin: 1em 0; break-inside: avoid; }
+    .spoken {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     @media print {
-      @page { margin: 16mm; }
-      body { font-size: 11pt; color: #000; }
-      .wrap { width: 100%; }
-      header { padding: 0 0 1rem; background: white; color: black; border-bottom: 2px solid; }
-      h1 { font-size: 20pt; }
-      .tools { display: none; }
-      main { padding-bottom: 0; }
-      li { padding-block: .45rem; }
-      li time { color: #000; }
+      body { margin: 0; padding: 0; max-width: none; font-size: 12pt; }
+      p { margin: .75em 0; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="meta">
-        <p>Video transcript</p>
-        <p>
-          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9.5"/>
-            <path d="M12 6v6l4 2"/>
-          </svg>
-          <time datetime="PT25.7S">25.7 seconds</time>
-        </p>
-      </div>
-      <h1>The Department of Inaccessibility needs your help!</h1>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="tools">
-      <label class="toggle">
-        <input type="checkbox" id="timestamps" checked>
-        Show approximate timestamps
-      </label>
-      <a href="department-of-inaccessibility-needs-your-help.html" download>
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/>
-        </svg>
-        <span>Download transcript (HTML)</span>
-      </a>
-    </div>
-    <ol role="list" aria-label="Dialogue">
-      <li>
-        <time datetime="PT0S"><span aria-hidden="true">00:00</span><span class="spoken">0 seconds.</span></time>
-        <strong>Project lead</strong>
-        <span>Alex, we need a new online booking service.</span>
-      </li>
-      <li>
-        <time datetime="PT3S"><span aria-hidden="true">00:03</span><span class="spoken">3 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>Leave it with me.</span>
-      </li>
-      <li>
-        <time datetime="PT7S"><span aria-hidden="true">00:07</span><span class="spoken">7 seconds.</span></time>
-        <strong>Project lead</strong>
-        <span>Detailed instructions?</span>
-      </li>
-      <li>
-        <time datetime="PT8S"><span aria-hidden="true">00:08</span><span class="spoken">8 seconds.</span></time>
-        <strong>Alex’s team</strong>
-        <span>Done!</span>
-      </li>
-      <li>
-        <time datetime="PT10S"><span aria-hidden="true">00:10</span><span class="spoken">10 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>Appointment date field?</span>
-      </li>
-      <li>
-        <time datetime="PT11S"><span aria-hidden="true">00:11</span><span class="spoken">11 seconds.</span></time>
-        <strong>Alex’s team</strong>
-        <span>Built!</span>
-      </li>
-      <li>
-        <time datetime="PT12S"><span aria-hidden="true">00:12</span><span class="spoken">12 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>Images and icons?</span>
-      </li>
-      <li>
-        <time datetime="PT13S"><span aria-hidden="true">00:13</span><span class="spoken">13 seconds.</span></time>
-        <strong>Alex’s team</strong>
-        <span>Live!</span>
-      </li>
-      <li>
-        <time datetime="PT14S"><span aria-hidden="true">00:14</span><span class="spoken">14 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>Booking summary?</span>
-      </li>
-      <li>
-        <time datetime="PT15S"><span aria-hidden="true">00:15</span><span class="spoken">15 seconds.</span></time>
-        <strong>Alex’s team</strong>
-        <span>Sorted!</span>
-      </li>
-      <li>
-        <time datetime="PT17S"><span aria-hidden="true">00:17</span><span class="spoken">17 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>New booking service... ready for launch!</span>
-      </li>
-      <li>
-        <time datetime="PT20S"><span aria-hidden="true">00:20</span><span class="spoken">20 seconds.</span></time>
-        <strong>Project lead</strong>
-        <span>Fantastic!</span>
-      </li>
-      <li>
-        <time datetime="PT21S"><span aria-hidden="true">00:21</span><span class="spoken">21 seconds.</span></time>
-        <strong>Project lead</strong>
-        <span>And what did the accessibility audit find?</span>
-      </li>
-      <li>
-        <time datetime="PT23S"><span aria-hidden="true">00:23</span><span class="spoken">23 seconds.</span></time>
-        <strong>Alex</strong>
-        <span>Errr... accessibility audit?</span>
-      </li>
-    </ol>
+  <main>
+    <h1>The Department of Inaccessibility needs your help!</h1>
+    <p>Video transcript (<time datetime="PT25.7S">25.7 seconds</time>). Timestamps are approximate.</p>
+
+    <p>
+      <time datetime="PT0S"><span aria-hidden="true">00:00</span><span class="spoken">0 seconds.</span></time>
+      <strong>Project lead:</strong> Alex, we need a new online booking service.
+    </p>
+    <p>
+      <time datetime="PT3S"><span aria-hidden="true">00:03</span><span class="spoken">3 seconds.</span></time>
+      <strong>Alex:</strong> Leave it with me.
+    </p>
+    <p>
+      <time datetime="PT7S"><span aria-hidden="true">00:07</span><span class="spoken">7 seconds.</span></time>
+      <strong>Project lead:</strong> Detailed instructions?
+    </p>
+    <p>
+      <time datetime="PT8S"><span aria-hidden="true">00:08</span><span class="spoken">8 seconds.</span></time>
+      <strong>Alex’s team:</strong> Done!
+    </p>
+    <p>
+      <time datetime="PT10S"><span aria-hidden="true">00:10</span><span class="spoken">10 seconds.</span></time>
+      <strong>Alex:</strong> Appointment date field?
+    </p>
+    <p>
+      <time datetime="PT11S"><span aria-hidden="true">00:11</span><span class="spoken">11 seconds.</span></time>
+      <strong>Alex’s team:</strong> Built!
+    </p>
+    <p>
+      <time datetime="PT12S"><span aria-hidden="true">00:12</span><span class="spoken">12 seconds.</span></time>
+      <strong>Alex:</strong> Images and icons?
+    </p>
+    <p>
+      <time datetime="PT13S"><span aria-hidden="true">00:13</span><span class="spoken">13 seconds.</span></time>
+      <strong>Alex’s team:</strong> Live!
+    </p>
+    <p>
+      <time datetime="PT14S"><span aria-hidden="true">00:14</span><span class="spoken">14 seconds.</span></time>
+      <strong>Alex:</strong> Booking summary?
+    </p>
+    <p>
+      <time datetime="PT15S"><span aria-hidden="true">00:15</span><span class="spoken">15 seconds.</span></time>
+      <strong>Alex’s team:</strong> Sorted!
+    </p>
+    <p>
+      <time datetime="PT17S"><span aria-hidden="true">00:17</span><span class="spoken">17 seconds.</span></time>
+      <strong>Alex:</strong> New booking service... ready for launch!
+    </p>
+    <p>
+      <time datetime="PT20S"><span aria-hidden="true">00:20</span><span class="spoken">20 seconds.</span></time>
+      <strong>Project lead:</strong> Fantastic!
+    </p>
+    <p>
+      <time datetime="PT21S"><span aria-hidden="true">00:21</span><span class="spoken">21 seconds.</span></time>
+      <strong>Project lead:</strong> And what did the accessibility audit find?
+    </p>
+    <p>
+      <time datetime="PT23S"><span aria-hidden="true">00:23</span><span class="spoken">23 seconds.</span></time>
+      <strong>Alex:</strong> Errr... accessibility audit?
+    </p>
   </main>
 </body>
 </html>
