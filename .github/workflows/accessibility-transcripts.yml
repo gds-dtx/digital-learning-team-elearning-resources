@@ -1,0 +1,59 @@
+name: Publish Accessibility in Government transcripts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'courses/accessibility-in-government/transcripts/*.html'
+      - '.github/workflows/accessibility-transcripts.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: accessibility-in-government-transcripts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish standalone HTML downloads under stable filenames
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: accessibility-in-government-transcripts
+          FOLDER: courses/accessibility-in-government/transcripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Read data only. Do not execute any code from the course files.
+          rev=$(gh api "repos/$GH_REPO/commits/main" --jq '.sha')
+          gh api "repos/$GH_REPO/contents/$FOLDER?ref=$rev" \
+            --jq '.[] | select(.type=="file") | [.name,.sha] | @tsv' > files.tsv
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --latest=false --target "$rev" \
+              --title 'Accessibility in Government transcripts' \
+              --notes 'Download the HTML transcripts for offline reading. Files are updated in place from the course transcripts folder.'
+          fi
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json
+          while read -r name oid; do
+            [[ "$name" =~ ^[a-z0-9][a-z0-9-]*\.html$ && "$name" != index.html ]] || continue
+            gh api "repos/$GH_REPO/contents/$FOLDER/$name?ref=$rev" \
+              -H 'Accept: application/vnd.github.raw+json' > "$name"
+            test "$(git hash-object "$name")" = "$oid"
+            digest="sha256:$(sha256sum "$name" | cut -d' ' -f1)"
+            if jq -e --arg n "$name" --arg d "$digest" \
+              '.assets[] | select(.name==$n and .digest==$d)' release.json >/dev/null; then
+              continue
+            fi
+            # Retry transient upload failures. Never replace an unrelated release.
+            for attempt in 1 2 3; do
+              gh release upload "$TAG" "$name" --clobber && break
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep 3
+            done
+            echo "Published https://github.com/$GH_REPO/releases/download/$TAG/$name"
+          done < files.tsv
