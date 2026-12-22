@@ -4,399 +4,217 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Quick reference guide – Accessibility in Government – Design preview</title>
+  <title>Accessibility in Government – Quick reference guide (design preview)</title>
   <style>
-    /* Keep the guide self-contained for offline reading. */
+    /* Everything needed to read the guide is in this file. */
     :root {
       --blue: #1d70b8;
-      --deep: #003078;
       --ink: #0b0c0c;
       --grey: #505a5f;
-      --line: #b1b4b6;
-      --pale: #eef5fb;
+      --rule: #b1b4b6;
+      --yellow: #ffdd00;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       color: var(--ink);
-      background: #fff;
+      background: white;
       font: 1.1875rem/1.5 Arial, Helvetica, sans-serif;
       overflow-wrap: anywhere;
-      -webkit-text-size-adjust: 100%;
     }
-    .wrap { width: 90%; max-width: 67.5rem; margin: 0 auto; }
-    [hidden] { display: none !important; }
-    h1, h2, p, ul, ol, dl, dd { margin: 0; }
-    h1, h2 { line-height: 1.15; }
-    ul { padding-left: 1.24em; }
-    li + li { margin-top: .42em; }
-    button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+    header { background: var(--blue); color: white; }
+    header .wrap { padding: 1.65rem 1.25rem 1.9rem; }
+    header p { font-size: 1.35rem; }
+    h1, h2 { line-height: 1.2; }
+    h1 { margin: .18rem 0 0; font-size: 2.8rem; }
+    h2 { font-size: 1.875rem; margin: 0 0 .78rem; }
+    p, ul { margin: 0; }
+    ul { padding-left: 1.2em; }
+    li + li { margin-top: .45em; }
+    p + ul, p + p { margin-top: .75em; }
     a, button {
       color: var(--blue);
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: .17em;
     }
-    a:hover, button:hover { color: var(--deep); text-decoration-thickness: 3px; }
+    button { border: 0; background: none; cursor: pointer; font: inherit; text-align: left; padding: 0; }
+    a:visited { color: #4c2c92; }
+    a:hover, button:hover { color: #003078; text-decoration-thickness: 3px; }
     a:focus, button:focus {
       color: var(--ink);
+      background: var(--yellow);
       outline: 3px solid transparent;
-      background: #ffdd00;
+      box-shadow: 0 -2px var(--yellow), 0 4px var(--ink);
       text-decoration: none;
-      box-shadow: 0 -2px #ffdd00, 0 4px var(--ink);
     }
-    [tabindex="-1"] { scroll-margin-top: 1.1rem; outline: none; }
-    .skip { position: absolute; top: .4rem; left: 5%; padding: .4rem; z-index: 1; }
-    .skip:not(:focus) { width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-    .mast { color: white; background: var(--blue); }
-    .brand { display: flex; align-items: center; padding: 2.45rem 0; }
-    .emblem { flex: none; width: 6.8rem; height: 6.8rem; margin-right: 1.65rem; }
-    .course { font-size: 1.55rem; line-height: 1.25; margin-bottom: .32rem; }
-    h1 { font-size: 3.25rem; letter-spacing: -.025em; }
-    .utilities, .notice, .actions { display: flex; align-items: center; flex-wrap: wrap; }
-    .utilities {
-      border-bottom: 1px solid var(--line);
-      padding: .85rem 0;
-      justify-content: space-between;
-      font-size: 1rem;
-      line-height: 1.4;
-      gap: .7rem 1.25rem;
-    }
-    .notice { gap: .45rem 0; }
-    .tag { margin-right: .7rem; color: #144e81; background: #d9e9f7; font-weight: 700; padding: .14em .48em; }
-    .actions { gap: .4rem 0; }
-    #download { margin-right: 1.4rem; }
-    .action { display: inline-flex; align-items: center; min-height: 2rem; text-align: left; }
-    .action svg { width: 1.2em; height: 1.2em; margin-right: .42em; flex: none; }
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 17.75rem) minmax(0, 1fr);
-      column-gap: 4.75rem;
-      align-items: start;
-      padding-top: 2.7rem;
-    }
-    nav { border-top: .25rem solid var(--blue); padding-top: .95rem; }
-    nav h2 { font-size: 1.5rem; margin-bottom: .85rem; }
-    nav ol { list-style: none; padding: 0; font-size: 1.0625rem; line-height: 1.35; }
-    nav li + li { margin: .05rem 0 0; }
-    nav a { display: flex; padding: .53rem 0; }
-    nav .n { display: inline-block; color: var(--grey); width: 2rem; flex: none; text-decoration: none; }
-    nav a { text-decoration: none; }
-    nav a .label { text-decoration: underline; text-underline-offset: .17em; text-decoration-thickness: 1px; }
-    nav a:hover .label { text-decoration-thickness: 3px; }
-    nav a:focus .label { text-decoration: none; }
-    nav a:focus .n { color: inherit; }
-    .n { font-variant-numeric: tabular-nums; }
-    main { min-width: 0; }
-    .topic { --gutter: 3.6rem; padding: 0 0 2.05rem var(--gutter); }
-    .topic + .topic, .sheet + .sheet .topic:first-of-type {
-      padding-top: 1.9rem;
-      border-top: 1px solid #5191cb;
-    }
-    .topic h2 {
-      display: flex;
-      margin-left: calc(0rem - var(--gutter));
-      margin-bottom: .85rem;
-      font-size: 2rem;
-      color: var(--blue);
-      letter-spacing: -.012em;
-    }
-    .topic .n { flex: none; width: var(--gutter); }
-    .topic p + ul, .topic p + p { margin-top: .7em; }
-    .example {
-      background: var(--pale);
-      border-left: .32rem solid var(--blue);
-      margin-top: 1.1rem;
-      padding: .85rem 1.1rem .95rem;
-    }
-    .example strong { display: block; color: var(--deep); margin-bottom: .16em; }
-    .principles { margin-top: .78rem; }
-    .principles div {
-      display: grid;
-      grid-template-columns: 12.45rem minmax(0,1fr);
-      align-items: start;
-      padding: .64rem 0;
-    }
-    .principles div + div { border-top: 1px solid #d2d7da; }
-    .principles dt { font-weight: bold; display: flex; align-items: center; }
-    .principles svg { align-self: center; width: 1.5em; height: 1.5em; margin-right: .55em; color: var(--blue); flex: none; }
-    .learn { margin-top: 1rem; }
-    .learn strong { margin-right: .35em; }
-    .checklist li::marker { color: var(--blue); }
-    .resources { list-style: none; padding: 0; margin-top: .9rem; }
-    .resources li { padding-top: .68rem; margin-top: .68rem; border-top: 1px solid #d2d7da; }
-    .resources a { font-weight: bold; }
-    .resources span { display: block; margin-top: .1em; }
-    .end {
-      padding: 1.2rem 0 2rem;
+    h1, h2, a, button { scroll-margin-top: 1rem; scroll-margin-bottom: 1rem; }
+    h1:focus, h2:focus { outline: 3px solid currentColor; outline-offset: .25rem; }
+    .skip { position: absolute; left: 1rem; top: .7rem; padding: .4rem .7rem; }
+    .skip:not(:focus) { clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+    .tools {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      gap: .4em 1em;
-      color: var(--grey);
-      border-top: 2px solid var(--blue);
+      align-items: center;
+      padding: .68rem 0;
       font-size: 1.0625rem;
+      line-height: 1.5;
+      border-bottom: 1px solid var(--rule);
     }
+    .tools > * { margin: .24rem 1.3rem .24rem 0; }
+    .tools > :last-child { margin-right: 0; }
+    .tools a, .tools button, footer a { display: inline-block; }
+    .tools button {
+      color: var(--ink);
+      background-color: #f3f2f1;
+      border: 1px solid #b1b4b6;
+      border-bottom: 2px solid var(--grey);
+      padding: .22rem .7rem;
+      text-decoration: none;
+    }
+    .tools button:hover { background-color: #e5e5e5; }
+    .tools button:focus { background-color: var(--yellow); border-color: var(--ink); box-shadow: 0 2px var(--ink); }
+    .tools button:active { box-shadow: none; }
+    .tools span, footer { color: var(--grey); }
+    .tools a:visited, footer a:visited, .skip:visited { color: var(--blue); }
+    .tools a:focus, footer a:focus, .skip:focus { color: var(--ink); }
+    .tools .preview { margin-left: auto; color: var(--grey); }
+    section { padding: 1.65rem 0 1.9rem; }
+    section + section, .sheet + .sheet > section:first-of-type { border-top: 1px solid var(--rule); }
+    .example { border-left: .28rem solid var(--blue); padding-left: 1rem; margin-top: 1.1rem; }
+    .resources a { display: inline-block; max-width: 100%; }
+    footer { padding: 1rem 0 2rem; border-top: 2px solid var(--blue); font-size: 1.0625rem; }
     .print-only { display: none; }
-    @media screen and (min-width: 62rem) and (min-height: 42rem) {
-      nav { position: sticky; top: 1.25rem; }
-    }
-    @media screen and (max-width: 67rem) {
-      .layout { column-gap: 2.8rem; grid-template-columns: minmax(0, 15rem) minmax(0,1fr); }
-      .topic { --gutter: 3rem; }
-      .principles div { grid-template-columns: 11.95rem minmax(0,1fr); }
-    }
-    @media screen and (max-width: 55rem) {
-      .layout { display: block; padding-top: 1.65rem; }
-      .wrap { max-width: 43rem; }
-      nav { border: 0; padding: 0 0 1.5rem; border-bottom: 1px solid var(--blue); margin-bottom: 1.7rem; }
-      nav ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.3rem; }
-      .brand { padding: 1.8rem 0; }
-      .emblem { width: 5.3rem; height: 5.3rem; margin-right: 1.2rem; }
-      h1 { font-size: 2.5rem; }
-      .course { font-size: 1.3rem; }
-    }
-    @media screen and (max-width: 39.99rem) {
+    @media screen and (max-width: 40rem) {
       body { font-size: 1.0625rem; }
-      .wrap { width: calc(100% - 2.5rem); }
-      .brand { padding: 1.5rem 0; }
-      .emblem { width: 3.75rem; height: 3.75rem; margin-right: .9rem; }
-      .course { font-size: 1.05rem; }
+      .wrap { padding: 0 1rem; }
+      header .wrap { padding: 1.1rem 1rem 1.35rem; }
+      header p { font-size: 1.0625rem; }
       h1 { font-size: 2rem; }
-      .actions { column-gap: 1.1rem; }
-      .notice { display: block; }
-      .tag { margin-right: .4em; display: inline-block; }
-      nav ol, .principles div { display: block; }
-      nav h2 { font-size: 1.4rem; margin-bottom: .45rem; }
-      nav a { padding: .55rem 0; }
-      .topic { padding-bottom: 1.45rem; padding-left: 0; --gutter: 2.55rem; }
-      .topic h2 { font-size: 1.62rem; margin-left: 0; }
-      .topic + .topic, .sheet + .sheet .topic:first-of-type { padding-top: 1.45rem; }
-      .principles dd { margin-left: 2.05em; }
-      .learn strong { display: block; }
-      .example { padding: .7rem .9rem; }
-      .end { font-size: 1rem; }
-    }
-    @media screen and (max-width: 24rem) {
-      .wrap { width: calc(100% - 2rem); }
-      .brand { align-items: flex-start; }
-      .emblem { width: 2.8rem; height: 2.8rem; margin-right: .65rem; }
-      h1 { font-size: 1.8rem; }
-      .course { font-size: 1rem; }
+      h2 { font-size: 1.5rem; }
+      .tools { font-size: 1rem; }
+      .tools .preview { flex-basis: 100%; }
+      .tools a { padding: .18rem 0; }
+      section { padding: 1.3rem 0 1.5rem; }
     }
     @media (forced-colors: active) {
-      .emblem { display: none; }
-      a:focus, button:focus { outline: 3px solid Highlight; }
-      .principles svg { color: CanvasText; }
+      a:focus, button:focus, h1:focus, h2:focus { outline: 3px solid Highlight; }
+      .tools button { color: ButtonText; border: 1px solid ButtonText; }
     }
-    @page { size: A4; margin: 14mm 15mm 15mm; }
+    @page { size: A4; margin: 16mm 18mm; }
     @media print {
-      body { color: #0b0c0c; font-size: 12pt; line-height: 1.36; }
-      .wrap { width: 100%; max-width: none; }
-      nav, .skip, .actions, .end, .learn { display: none; }
-      .print-only { display: block; }
-      .layout { display: block; padding: 0; }
-      .mast { color: white; background: #1d70b8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .brand { padding: 6mm 7mm; }
-      .emblem { width: 20mm; height: 20mm; margin-right: 5mm; }
-      .course { font-size: 14pt; margin-bottom: 1mm; }
+      body { font-size: 14pt; line-height: 1.45; }
+      .wrap { max-width: none; padding: 0; }
+      header { background: white; color: var(--ink); border-top: 3mm solid var(--blue); }
+      header .wrap { padding: 4mm 0 1mm; }
+      header p { color: var(--grey); font-size: 14pt; }
       h1 { font-size: 26pt; }
-      .utilities { display: block; padding: 3.5mm 0; font-size: 12pt; }
-      .notice { display: block; color: var(--grey); }
-      .tag { padding: 0; background: none; margin-right: 2mm; }
-      .topic, .topic + .topic, .sheet + .sheet .topic:first-of-type {
-        --gutter: 12mm;
-        padding-top: 5mm;
-        padding-bottom: 5mm;
-      }
-      .topic h2 { font-size: 18pt; margin-bottom: 2.5mm; page-break-after: avoid; break-after: avoid; }
-      .topic p + ul, .topic p + p { margin-top: 2mm; }
-      .topic li + li { margin-top: 1.5mm; }
-      .topic li, .example, .principles > div, .topic p { page-break-inside: avoid; break-inside: avoid; }
-      .example { padding: 2mm 4mm; margin-top: 3mm; }
-      .principles { margin-top: 1.5mm; }
-      .principles div { display: block; padding: 2.2mm 0; }
-      .principles dt { float: left; width: 46mm; }
-      .principles dd { margin-left: 48mm; }
-      .principles div::after { content: ""; display: block; clear: both; }
+      .tools { display: block; font-size: 12pt; padding: 1mm 0 4mm; border-bottom: 1px solid var(--blue); }
+      .skip, .tools > :not(.preview), footer { display: none; }
+      .print-only { display: block; font-weight: bold; padding-bottom: 3mm; color: var(--grey); }
+      section { padding: 6mm 0 8mm; }
+      h2 { font-size: 19pt; margin-bottom: 3mm; page-break-after: avoid; break-after: avoid; }
+      h1:focus, h2:focus, a:focus { outline: none; box-shadow: none; background: none; }
+      p, li { page-break-inside: avoid; break-inside: avoid; }
       .sheet + .sheet { page-break-before: always; break-before: page; }
-      .continuation { font-size: 14pt; color: var(--blue); font-weight: bold; padding: 0 0 3mm; }
-      .resources { margin-top: 2mm; }
-      .resources li { padding-top: 2mm; }
       .resources a { color: var(--ink); text-decoration: none; }
-      .folio { border-top: 1px solid var(--line); padding-top: 2.5mm; color: var(--grey); }
-      .folio span { float: right; }
+      .example { padding-left: 4mm; margin-top: 4mm; }
     }
   </style>
 </head>
-<body id="top">
-  <a class="skip" href="#guide">Skip to the guide</a>
-  <header class="mast">
-    <div class="wrap brand">
-      <svg class="emblem" aria-hidden="true" focusable="false" viewBox="0 0 112 112">
-        <circle cx="56" cy="56" r="56" fill="#fff"/>
-        <g stroke="#1d70b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-          <path fill="#d7eafa" d="M18 36h9l29 9 29-9h9v45c-15-2-25-1-38 4-13-5-23-6-38-4Z"/>
-          <path fill="#fff" d="M56 37c-8-7-19-9-30-9v45c12 0 22 2 30 9 8-7 18-9 30-9V28c-11 0-22 2-30 9Z"/>
-          <path d="M56 37v45M34 41q8 1 14 4m-14 6q8 1 14 4m-14 6q8 1 14 4m16-3q6-3 14-4" fill="none"/>
-        </g>
-        <path d="M66 32q5-2 12-3v23l-6-3-6 6Z" fill="#1d70b8"/>
-      </svg>
-      <div>
-        <p class="course">Accessibility in Government</p>
-        <h1>Quick reference guide</h1>
-      </div>
+<body>
+  <a class="skip" href="#barriers">Skip to the guide</a>
+  <header>
+    <div class="wrap">
+      <p>Accessibility in Government</p>
+      <h1 id="top" tabindex="-1">Quick reference guide</h1>
     </div>
   </header>
-  <div class="wrap utilities">
-    <p class="notice"><strong class="tag">Design preview</strong> <span>The text and links are examples.</span></p>
-    <div class="actions">
-      <a id="download" class="action" href="./accessibility-in-government-quick-reference-guide.html" download="accessibility-in-government-quick-reference-guide.html">
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>
-        Download guide (HTML, 20KB)
-      </a>
-      <button id="print" class="action" type="button" hidden>
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2"/></svg>
-        Print guide
-      </button>
+
+  <div class="wrap">
+    <div class="tools">
+      <div id="save">
+        <a href="./accessibility-in-government-quick-reference-guide.html" download="accessibility-in-government-quick-reference-guide.html" aria-describedby="file-details">Download guide</a>
+        <span id="file-details">(HTML, 10KB)</span>
+      </div>
+      <button id="print" type="button" hidden>Print guide</button>
+      <span class="preview">Design preview with sample text</span>
     </div>
-  </div>
-  <div class="wrap layout">
-    <nav aria-labelledby="contents">
-      <h2 id="contents">In this guide</h2>
-      <ol role="list">
-        <li><a href="#barriers"><span class="n" aria-hidden="true">01</span><span class="label">Recognising barriers</span></a></li>
-        <li><a href="#principles"><span class="n" aria-hidden="true">02</span><span class="label">The four principles</span></a></li>
-        <li><a href="#responsibilities"><span class="n" aria-hidden="true">03</span><span class="label">Responsibilities</span></a></li>
-        <li><a href="#content"><span class="n" aria-hidden="true">04</span><span class="label">Creating accessible content</span></a></li>
-        <li><a href="#checking"><span class="n" aria-hidden="true">05</span><span class="label">Checking your work</span></a></li>
-        <li><a href="#links"><span class="n" aria-hidden="true">06</span><span class="label">Useful links</span></a></li>
-      </ol>
-    </nav>
-    <main id="guide" tabindex="-1">
-      <!-- Design sample. Keep these section IDs stable when replacing the copy. -->
+
+    <main>
+      <!-- Sample content for layout review. Keep fragment identifiers when editing. -->
       <div class="sheet">
-        <section class="topic">
-          <h2 id="barriers" tabindex="-1"><span class="n" aria-hidden="true">01</span>Recognising barriers</h2>
-          <p>Think about the last time you booked an appointment online. What might have stopped someone else from making the same booking?</p>
+        <section>
+          <h2 id="barriers" tabindex="-1">Spot barriers</h2>
+          <p>Could you book an appointment without a mouse? Could you find the right entrance without seeing the map?</p>
+          <p class="example">If a building has two entrances, give the street name and say which entrance to use.</p>
+        </section>
+
+        <section>
+          <h2 id="principles" tabindex="-1">The four accessibility principles</h2>
           <ul>
-            <li>Could they choose a date using a keyboard?</li>
-            <li>Could they find the entrance without seeing the map?</li>
+            <li><strong>Perceivable</strong> – can people get the information in a way that works for them?</li>
+            <li><strong>Operable</strong> – can people use all the controls with a keyboard?</li>
+            <li><strong>Understandable</strong> – is it clear what to do and how to correct a mistake?</li>
+            <li><strong>Robust</strong> – does the service work with different browsers and assistive technology?</li>
           </ul>
-          <div class="example" id="booking" tabindex="-1">
-            <strong>Example</strong>
-            A map shows two entrances. Someone who cannot see the map still needs to know which entrance to use and which street it’s on.
-          </div>
         </section>
 
-        <section class="topic">
-          <h2 id="principles" tabindex="-1"><span class="n" aria-hidden="true">02</span>The four principles</h2>
-          <p>Use these questions when you review a digital service.</p>
-          <dl class="principles">
-            <div>
-              <dt>
-                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3">
-                  <path fill="#e3f1fc" d="M2 16q14-20 28 0Q16 36 2 16Z"/><circle cx="16" cy="16" r="5.5" fill="currentColor"/><circle cx="18" cy="14" r="1.65" stroke="none" fill="white"/>
-                </svg>Perceivable
-              </dt>
-              <dd>Can people get the information in a way that works for them?</dd>
-            </div>
-            <div>
-              <dt>
-                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="#e3f1fc" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
-                  <path d="M8 4l20 13-9 1 5 9-5 2-5-9-6 7Z"/>
-                </svg>Operable
-              </dt>
-              <dd>Can people use every control, including without a mouse?</dd>
-            </div>
-            <div>
-              <dt>
-                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path fill="#e3f1fc" d="M7 4h18a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H14l-8 5v-5a4 4 0 0 1-3-4V8a4 4 0 0 1 4-4Z"/><path d="m10 14 4 4 8-8"/>
-                </svg>Understandable
-              </dt>
-              <dd>Do people know what to do and how to put mistakes right?</dd>
-            </div>
-            <div>
-              <dt>
-                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" fill="#e3f1fc" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
-                  <path d="M13 2h6l1 4 3 1 3-1 3 5-3 3v4l3 3-3 5-3-1-3 1-1 4h-6l-1-4-3-1-3 1-3-5 3-3v-4l-3-3 3-5 3 1 3-1Z"/><circle cx="16" cy="16" r="5" fill="white"/>
-                </svg>Robust
-              </dt>
-              <dd>Does the service work with different browsers and assistive technologies?</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="topic">
-          <h2 id="responsibilities" tabindex="-1"><span class="n" aria-hidden="true">03</span>Responsibilities</h2>
-          <p>Everyone who works on a service can help remove barriers.</p>
+        <section>
+          <h2 id="responsibilities" tabindex="-1">Plan for accessibility</h2>
           <ul>
-            <li>Involve disabled people in research from the start.</li>
+            <li>Involve disabled people in user research from the start.</li>
             <li>Check which accessibility standards and legal requirements apply to your service.</li>
             <li>Make it easy for people to report a problem and get help.</li>
           </ul>
-          <p class="learn"><strong>Learn more</strong> <a href="#links">Find resources in this guide</a></p>
         </section>
-        <p class="folio print-only">Accessibility in Government · Design preview <span>1 of 2</span></p>
       </div>
 
       <div class="sheet">
-        <p class="continuation print-only">Accessibility in Government · Quick reference guide</p>
-        <section class="topic">
-          <h2 id="content" tabindex="-1"><span class="n" aria-hidden="true">04</span>Creating accessible content</h2>
-          <p>When you write or edit a document, check these six things.</p>
-          <ul class="checklist" id="six-checks" tabindex="-1">
-            <li><strong>Written content.</strong> Use plain English and give each question a clear label.</li>
-            <li><strong>Text contrast.</strong> Make sure the text stands out against its background.</li>
-            <li><strong>Alternative text.</strong> Describe what people need to know from an image.</li>
-            <li><strong>Use of colour.</strong> Include words or symbols so people can understand the information without relying on colour.</li>
-            <li><strong>Information structure.</strong> Use heading styles so people can move between sections.</li>
-            <li><strong>Reading order.</strong> Check that the content makes sense when read aloud in sequence.</li>
+        <p class="print-only">Accessibility in Government · Quick reference guide · Design preview</p>
+        <section>
+          <h2 id="content" tabindex="-1">Create accessible documents</h2>
+          <ul>
+            <li>Use plain English and give each form field a clear label.</li>
+            <li>Check the contrast between the text and its background.</li>
+            <li>Use alternative text to explain the purpose of meaningful images.</li>
+            <li>Use words or symbols alongside colour to convey information.</li>
+            <li>Use heading styles so people can move between sections.</li>
+            <li>Check the reading order. Does the text make sense when read aloud?</li>
           </ul>
         </section>
 
-        <section class="topic">
-          <h2 id="checking" tabindex="-1"><span class="n" aria-hidden="true">05</span>Checking your work</h2>
-          <p>Use an accessibility checker to find potential problems. Then review the content yourself.</p>
-          <div class="example" id="alt-example" tabindex="-1">
-            <strong>Example</strong>
-            A tool can check whether an image has alternative text. A person needs to judge whether that text communicates the image’s purpose.
-          </div>
+        <section>
+          <h2 id="checking" tabindex="-1">Check your work</h2>
+          <p>Use an accessibility checker to spot potential problems, then review the content yourself.</p>
+          <p class="example">A tool can check whether an image has alternative text. A person needs to judge whether the text communicates the image’s purpose.</p>
         </section>
 
-        <section class="topic">
-          <h2 id="links" tabindex="-1"><span class="n" aria-hidden="true">06</span>Useful links</h2>
-          <p>These sample links take you to examples in this guide.</p>
-          <ul class="resources" role="list">
-            <li><a href="#booking">Booking an appointment</a>
-              <span>Consider what someone needs to know if they cannot see a map.</span></li>
-            <li><a href="#six-checks">Document accessibility checklist</a>
-              <span>Review the six checks before you share a document.</span></li>
-            <li><a href="#alt-example">Checking alternative text</a>
-              <span>See where human judgement makes a difference.</span></li>
+        <section>
+          <h2 id="links" tabindex="-1">Useful links</h2>
+          <p>These sample links go to sections of this guide.</p>
+          <ul class="resources">
+            <li><a href="#barriers">Spot barriers</a></li>
+            <li><a href="#principles">The four accessibility principles</a></li>
+            <li><a href="#content">Create accessible documents</a></li>
           </ul>
         </section>
-        <p class="folio print-only">Accessibility in Government · Design preview <span>2 of 2</span></p>
       </div>
     </main>
+    <footer><a href="#top">Back to top</a></footer>
   </div>
-  <footer class="wrap end">
-    <span>Accessibility in Government · Design preview</span>
-    <a class="action" href="#top">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M12 21V4m-8 8 8-8 8 8"/></svg>
-      Back to top
-    </a>
-  </footer>
+
   <script>
+    // Reading and following links work without JavaScript.
     const printButton = document.getElementById('print');
     if (typeof window.print === 'function') {
       printButton.hidden = false;
       printButton.addEventListener('click', () => window.print());
     }
-    const downloadLink = document.getElementById('download');
-    if (window.location.protocol === 'file:') {
-      downloadLink.hidden = true;
+    if (location.protocol === 'file:') {
+      document.getElementById('save').hidden = true;
     }
   </script>
 </body>
