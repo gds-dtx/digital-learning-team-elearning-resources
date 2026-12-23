@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="542" height="77" viewBox="0 0 542 77" role="img" aria-labelledby="title desc">
+  <title id="title">Football results indicators</title>
+  <desc id="desc">On the left, a row of small green, red and grey bars uses colour alone. On the right, larger coloured squares use W, D, W, L and L to indicate wins, a draw and losses.</desc>
+  <rect width="542" height="77" fill="#fff"/>
+  <g aria-hidden="true">
+    <rect x="42" y="36" width="13" height="5" fill="#30782c"/>
+    <rect x="57" y="36" width="13" height="5" fill="#ad1f22"/>
+    <rect x="73" y="36" width="13" height="5" fill="#ad1f22"/>
+    <rect x="89" y="36" width="13" height="5" fill="#30782c"/>
+    <rect x="104" y="36" width="13" height="5" fill="#929292"/>
+    <rect x="120" y="36" width="13" height="5" fill="#929292"/>
+    <rect x="136" y="36" width="13" height="5" fill="#30782c"/>
+    <rect x="151" y="36" width="13" height="5" fill="#30782c"/>
+    <rect x="167" y="36" width="13" height="5" fill="#929292"/>
+    <rect x="182" y="36" width="13" height="5" fill="#ad1f22"/>
+    <rect x="265" y="17" width="43" height="43" fill="#39b719"/>
+    <rect x="313" y="17" width="43" height="43" fill="#4b4b4b"/>
+    <rect x="361" y="17" width="43" height="43" fill="#39b719"/>
+    <rect x="409" y="17" width="43" height="43" fill="#df0000"/>
+    <rect x="457" y="17" width="43" height="43" fill="#df0000"/>
+    <g fill="#fff" font-family="Arial, sans-serif" font-size="28" font-weight="400" text-anchor="middle">
+      <text x="286.5" y="50">W</text>
+      <text x="334.5" y="50">D</text>
+      <text x="382.5" y="50">W</text>
+      <text x="430.5" y="50">L</text>
+      <text x="478.5" y="50">L</text>
+    </g>
+  </g>
+</svg>
